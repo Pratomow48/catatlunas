@@ -1,0 +1,2876 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CatatLunas - Pelacak Hutang &amp; Piutang</title>
+
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    @keyframes fadeSlideUp {
+      from {
+        opacity: 0;
+        transform: translateY(8px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    .animate-fade-up {
+      animation: fadeSlideUp 0.22s ease-out forwards;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased min-h-screen flex flex-col">
+
+  <!-- ===================================================================== -->
+  <!-- HEADER / NAVBAR                                                       -->
+  <!-- ===================================================================== -->
+  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-slate-200/80">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
+      <!-- Brand -->
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 text-white flex items-center justify-center shadow-sm shadow-emerald-200 shrink-0">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 12a2.25 2.25 0 00-2.25-2.25H15a3 3 0 11-6 0H5.25A2.25 2.25 0 003 12m18 0v6a2.25 2.25 0 01-2.25 2.25H5.25A2.25 2.25 0 013 18v-6m18 0V9M3 12V9m18 0a2.25 2.25 0 00-2.25-2.25H5.25A2.25 2.25 0 003 9m18 0V6a2.25 2.25 0 00-2.25-2.25H5.25A2.25 2.25 0 003 6v3"/>
+          </svg>
+        </div>
+        <div class="truncate">
+          <h1 class="text-lg font-extrabold tracking-tight text-slate-900 leading-tight">
+            Catat<span class="text-emerald-600">Lunas</span>
+          </h1>
+          <p class="text-[11px] text-slate-500 font-medium hidden sm:block">Pelacak Hutang &amp; Piutang Real-Time</p>
+        </div>
+      </div>
+
+      <!-- Header Actions -->
+      <div class="flex items-center gap-2 sm:gap-2.5">
+        <!-- Menu Kelola Data Dropdown (Backup JSON, Restore JSON, Ekspor CSV, Hapus Semua) -->
+        <div class="relative">
+          <button id="dataMenuBtn" type="button" aria-label="Menu Kelola Data" class="inline-flex items-center gap-1.5 px-3 py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200/80 transition">
+            <svg class="w-4 h-4 text-slate-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M20.25 6.375c0 2.278-3.694 4.125-8.25 4.125S3.75 8.653 3.75 6.375m16.5 0c0-2.278-3.694-4.125-8.25-4.125S3.75 4.097 3.75 6.375m16.5 0v11.25c0 2.278-3.694 4.125-8.25 4.125s-8.25-1.847-8.25-4.125V6.375m16.5 0v3.75m-16.5-3.75v3.75m16.5 0v3.75C20.25 16.153 16.556 18 12 18s-8.25-1.847-8.25-4.125v-3.75m16.5 0c0 2.278-3.694 4.125-8.25 4.125s-8.25-1.847-8.25-4.125"/>
+            </svg>
+            <span class="hidden sm:inline">Kelola Data</span>
+            <svg class="w-3.5 h-3.5 text-slate-500" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5"/>
+            </svg>
+          </button>
+          <input id="restoreJsonInput" type="file" accept=".json,application/json" class="hidden" />
+          <div id="dataMenuDropdown" class="hidden absolute right-0 mt-2 w-60 bg-white rounded-2xl shadow-xl border border-slate-200/90 py-1.5 z-40 animate-fade-up">
+            <div class="px-4 py-2 border-b border-slate-100">
+              <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Kelola Data Lokal</p>
+            </div>
+            <button id="backupJsonBtn" type="button" class="w-full text-left px-4 py-2.5 text-sm font-medium text-slate-700 hover:bg-emerald-50/70 hover:text-emerald-800 flex items-center gap-2.5 transition">
+              <svg class="w-4 h-4 text-emerald-600 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3"/>
+              </svg>
+              <div>
+                <p class="font-semibold leading-tight">Backup Data (JSON)</p>
+                <p class="text-[11px] text-slate-400">Simpan cadangan file .json</p>
+              </div>
+            </button>
+            <button id="restoreJsonBtn" type="button" class="w-full text-left px-4 py-2.5 text-sm font-medium text-slate-700 hover:bg-indigo-50/70 hover:text-indigo-800 flex items-center gap-2.5 transition">
+              <svg class="w-4 h-4 text-indigo-600 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5"/>
+              </svg>
+              <div>
+                <p class="font-semibold leading-tight">Restore Data (JSON)</p>
+                <p class="text-[11px] text-slate-400">Pulihkan dari file cadangan</p>
+              </div>
+            </button>
+            <button id="exportCsvBtn" type="button" class="w-full text-left px-4 py-2.5 text-sm font-medium text-slate-700 hover:bg-slate-50 flex items-center gap-2.5 transition">
+              <svg class="w-4 h-4 text-slate-500 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 00-3.375-3.375h-1.5A1.125 1.125 0 0113.5 7.125v-1.5a3.375 3.375 0 00-3.375-3.375H8.25m2.25 0H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 00-9-9z"/>
+              </svg>
+              <div>
+                <p class="font-semibold leading-tight">Ekspor CSV</p>
+                <p class="text-[11px] text-slate-400">Unduh tabel untuk Excel</p>
+              </div>
+            </button>
+            <div class="my-1.5 border-t border-slate-100"></div>
+            <button id="clearAllBtn" type="button" class="w-full text-left px-4 py-2.5 text-sm font-medium text-rose-600 hover:bg-rose-50 flex items-center gap-2.5 transition">
+              <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0"/>
+              </svg>
+              <span class="font-semibold">Hapus Semua Data</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Notification Bell + Dropdown Panel -->
+        <div class="relative">
+          <button id="notifBellBtn" type="button" aria-label="Notifikasi Jatuh Tempo" class="relative p-2.5 rounded-xl text-slate-600 bg-slate-100 hover:bg-slate-200/80 transition">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M14.857 17.082a23.848 23.848 0 005.454-1.31A8.967 8.967 0 0118 9.75v-.7V9A6 6 0 006 9v.75a8.967 8.967 0 01-2.312 6.022c1.733.64 3.56 1.085 5.455 1.31m5.714 0a24.255 24.255 0 01-5.714 0m5.714 0a3 3 0 11-5.714 0"/>
+            </svg>
+            <span id="notifBadge" class="hidden absolute -top-1 -right-1 min-w-[20px] h-5 px-1 rounded-full bg-rose-600 text-white text-[11px] font-bold flex items-center justify-center ring-2 ring-white">
+              0
+            </span>
+          </button>
+
+          <!-- Dropdown Notifikasi -->
+          <div id="notifDropdown" class="hidden fixed sm:absolute right-4 sm:right-0 left-4 sm:left-auto top-[72px] sm:top-auto sm:mt-2 sm:w-96 bg-white rounded-2xl shadow-2xl border border-slate-200/90 z-50 overflow-hidden animate-fade-up">
+            <div class="px-4 py-3.5 border-b border-slate-100 flex items-center justify-between bg-slate-50/80">
+              <div>
+                <h2 class="text-sm font-bold text-slate-900">Pengingat Jatuh Tempo</h2>
+                <p class="text-[11px] text-slate-500">Terlambat, hari ini, dan H-3 jatuh tempo</p>
+              </div>
+              <button id="closeNotifDropdownBtn" type="button" aria-label="Tutup notifikasi" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-200/60 transition">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+                </svg>
+              </button>
+            </div>
+            <div id="notifListContainer" class="max-h-[65vh] overflow-y-auto p-3 space-y-2.5 bg-slate-50/40">
+              <!-- Rendered dynamically -->
+            </div>
+          </div>
+        </div>
+
+        <!-- Primary CTA -->
+        <button id="openAddModalBtn" type="button" class="inline-flex items-center gap-1.5 px-3.5 sm:px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 active:scale-[0.98] text-white text-xs sm:text-sm font-semibold shadow-sm transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/>
+          </svg>
+          <span>Tambah</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ===================================================================== -->
+  <!-- MAIN CONTENT                                                          -->
+  <!-- ===================================================================== -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+    <!-- 1. DASHBOARD SUMMARY CARDS (Real-Time) -->
+    <section aria-label="Ringkasan Keuangan" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+      <!-- Total Piutang Aktif (Kreditur) -->
+      <div class="bg-white rounded-2xl p-5 border border-emerald-100 shadow-sm hover:shadow-md transition relative overflow-hidden">
+        <div class="absolute top-0 right-0 w-24 h-24 bg-emerald-50 rounded-bl-full -mr-6 -mt-6 pointer-events-none"></div>
+        <div class="flex items-start justify-between relative">
+          <div>
+            <span class="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-lg">
+              <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+              Piutang Aktif (Kreditur)
+            </span>
+            <p id="statTotalPiutang" class="mt-3 text-2xl font-extrabold text-slate-900 tracking-tight">Rp 0</p>
+            <p id="statCountPiutang" class="mt-1 text-xs text-slate-500 font-medium">0 piutang belum lunas</p>
+          </div>
+          <div class="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 4.5l-15 15m0 0h11.25m-11.25 0V8.25"/>
+            </svg>
+          </div>
+        </div>
+      </div>
+
+      <!-- Total Hutang Aktif (Debitur) -->
+      <div class="bg-white rounded-2xl p-5 border border-rose-100 shadow-sm hover:shadow-md transition relative overflow-hidden">
+        <div class="absolute top-0 right-0 w-24 h-24 bg-rose-50 rounded-bl-full -mr-6 -mt-6 pointer-events-none"></div>
+        <div class="flex items-start justify-between relative">
+          <div>
+            <span class="inline-flex items-center gap-1.5 text-xs font-semibold text-rose-700 bg-rose-50 px-2.5 py-1 rounded-lg">
+              <span class="w-1.5 h-1.5 rounded-full bg-rose-500"></span>
+              Hutang Aktif (Debitur)
+            </span>
+            <p id="statTotalHutang" class="mt-3 text-2xl font-extrabold text-slate-900 tracking-tight">Rp 0</p>
+            <p id="statCountHutang" class="mt-1 text-xs text-slate-500 font-medium">0 hutang belum lunas</p>
+          </div>
+          <div class="w-10 h-10 rounded-xl bg-rose-100 text-rose-700 flex items-center justify-center shrink-0">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4.5 19.5l15-15m0 0H8.25m11.25 0v11.25"/>
+            </svg>
+          </div>
+        </div>
+      </div>
+
+      <!-- Saldo Bersih (Net Balance) -->
+      <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm hover:shadow-md transition relative overflow-hidden">
+        <div class="flex items-start justify-between">
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="text-xs font-semibold text-slate-600 bg-slate-100 px-2.5 py-1 rounded-lg">Saldo Bersih</span>
+              <span id="statNetBadge" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">Seimbang</span>
+            </div>
+            <p id="statNetBalance" class="mt-3 text-2xl font-extrabold text-slate-900 tracking-tight">Rp 0</p>
+            <p class="mt-1 text-xs text-slate-500 font-medium">Piutang dikurangi Hutang</p>
+          </div>
+          <div class="w-10 h-10 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center shrink-0">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v17.25m0 0c-1.472 0-2.882.265-4.185.75M12 20.25c1.472 0 2.882.265 4.185.75M18.75 4.97A48.416 48.416 0 0012 4.5c-2.291 0-4.545.16-6.75.47m13.5 0c1.01.143 2.01.317 3 .52m-3-.52l2.62 10.726c.122.499-.106 1.028-.589 1.202a5.988 5.988 0 01-2.031.352 5.988 5.988 0 01-2.031-.352c-.483-.174-.711-.703-.59-1.202L18.75 4.971zm-16.5.52c.99-.203 1.99-.377 3-.52m0 0l2.62 10.726c.122.499-.106 1.028-.589 1.202a5.989 5.989 0 01-2.031.352 5.989 5.989 0 01-2.031-.352c-.483-.174-.711-.703-.59-1.202L5.25 4.971z"/>
+            </svg>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tagihan Mendesak / Jatuh Tempo -->
+      <button id="statReminderCard" type="button" class="text-left bg-white rounded-2xl p-5 border border-amber-200/80 shadow-sm hover:shadow-md hover:border-amber-300 transition relative overflow-hidden group">
+        <div class="absolute top-0 right-0 w-24 h-24 bg-amber-50 rounded-bl-full -mr-6 -mt-6 pointer-events-none"></div>
+        <div class="flex items-start justify-between relative">
+          <div>
+            <span class="inline-flex items-center gap-1 text-xs font-semibold text-amber-800 bg-amber-100/80 px-2.5 py-1 rounded-lg">
+              Tagihan Mendesak
+            </span>
+            <p id="statReminderCount" class="mt-3 text-2xl font-extrabold text-slate-900 tracking-tight">0 Tagihan</p>
+            <p id="statReminderSub" class="mt-1 text-xs text-slate-500 font-medium group-hover:text-amber-700 transition">Belum ada tagihan mendesak</p>
+          </div>
+          <div class="w-10 h-10 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center shrink-0">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z"/>
+            </svg>
+          </div>
+        </div>
+      </button>
+    </section>
+
+    <!-- 2. OVERDUE WARNING BANNER (Hanya tampil otomatis jika ada tagihan terlambat) -->
+    <div id="overdueBanner" class="hidden bg-rose-50 border border-rose-200 text-rose-900 rounded-2xl px-4 py-3.5 shadow-sm animate-fade-up">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <div class="w-9 h-9 rounded-xl bg-rose-600 text-white flex items-center justify-center shrink-0">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z"/>
+            </svg>
+          </div>
+          <div>
+            <p class="text-sm font-bold text-rose-900">Tagihan Melewati Jatuh Tempo!</p>
+            <p id="overdueBannerText" class="text-xs text-rose-700 font-medium"></p>
+          </div>
+        </div>
+        <div class="flex items-center gap-2 ml-auto">
+          <button id="bannerFilterOverdueBtn" type="button" class="px-3.5 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-semibold text-xs transition">
+            Tampilkan Terlambat
+          </button>
+          <button id="bannerCloseBtn" type="button" aria-label="Tutup peringatan" class="p-1.5 rounded-xl text-rose-500 hover:bg-rose-100 transition">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 3. NAVIGATION TABS & FILTER BAR -->
+    <section class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-4 space-y-4">
+      <!-- 5 Main Tabs -->
+      <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1 border-b border-slate-100" role="tablist">
+        <button data-tab="all" type="button" class="main-tab whitespace-nowrap px-4 py-2.5 rounded-xl text-sm font-semibold transition flex items-center gap-2">
+          <span>Semua Transaksi</span>
+          <span id="tabCountAll" class="text-xs px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">0</span>
+        </button>
+        <button data-tab="kreditur" type="button" class="main-tab whitespace-nowrap px-4 py-2.5 rounded-xl text-sm font-semibold transition flex items-center gap-2">
+          <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+          <span>Piutang (Kreditur)</span>
+          <span id="tabCountKreditur" class="text-xs px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700">0</span>
+        </button>
+        <button data-tab="debitur" type="button" class="main-tab whitespace-nowrap px-4 py-2.5 rounded-xl text-sm font-semibold transition flex items-center gap-2">
+          <span class="w-2 h-2 rounded-full bg-rose-500"></span>
+          <span>Hutang (Debitur)</span>
+          <span id="tabCountDebitur" class="text-xs px-2 py-0.5 rounded-full bg-rose-50 text-rose-700">0</span>
+        </button>
+        <button data-tab="people" type="button" class="main-tab whitespace-nowrap px-4 py-2.5 rounded-xl text-sm font-semibold transition flex items-center gap-2">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 19.128a9.38 9.38 0 002.625.372 9.337 9.337 0 004.121-.952 4.125 4.125 0 00-7.533-2.493M15 19.128v-.003c0-1.113-.285-2.16-.786-3.07M15 19.128v.106A12.318 12.318 0 018.624 21c-2.331 0-4.512-.645-6.374-1.766l-.001-.109a6.375 6.375 0 0111.964-3.07M12 6.375a3.375 3.375 0 11-6.75 0 3.375 3.375 0 016.75 0zm8.25 2.25a2.625 2.625 0 11-5.25 0 2.625 2.625 0 015.25 0z"/>
+          </svg>
+          <span>Per Orang (Kontak)</span>
+          <span id="tabCountPeople" class="text-xs px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700">0</span>
+        </button>
+        <button data-tab="categories" type="button" class="main-tab whitespace-nowrap px-4 py-2.5 rounded-xl text-sm font-semibold transition flex items-center gap-2">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9.568 3H5.25A2.25 2.25 0 003 5.25v4.318c0 .597.237 1.17.659 1.591l9.581 9.581c.699.699 1.78.872 2.607.33a18.095 18.095 0 005.223-5.223c.542-.827.369-1.908-.33-2.607L11.16 3.66A2.25 2.25 0 009.568 3z"/>
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 6h.008v.008H6V6z"/>
+          </svg>
+          <span>Per Kategori</span>
+          <span id="tabCountCategories" class="text-xs px-2 py-0.5 rounded-full bg-amber-50 text-amber-700">0</span>
+        </button>
+      </div>
+
+      <!-- Search & Filters -->
+      <div class="grid grid-cols-1 md:grid-cols-12 gap-3">
+        <!-- Search Input -->
+        <div class="md:col-span-5 relative">
+          <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z"/>
+          </svg>
+          <input
+            id="searchInput"
+            type="text"
+            value=""
+            placeholder="Cari nama orang atau catatan..."
+            class="w-full pl-10 pr-4 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500 transition"
+          />
+        </div>
+
+        <!-- Category Filter -->
+        <div class="md:col-span-4">
+          <select id="categoryFilter" class="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500 transition font-medium text-slate-700">
+            <option value="Semua">Semua Kategori</option>
+            <option value="Pribadi">Kategori: Pribadi</option>
+            <option value="Bisnis">Kategori: Bisnis</option>
+            <option value="Keluarga">Kategori: Keluarga</option>
+            <option value="Teman">Kategori: Teman</option>
+            <option value="Darurat">Kategori: Darurat</option>
+            <option value="Lainnya">Kategori: Lainnya</option>
+          </select>
+        </div>
+
+        <!-- Status Filter -->
+        <div class="md:col-span-3">
+          <select id="statusFilter" class="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500 transition font-medium text-slate-700">
+            <option value="Semua">Semua Status</option>
+            <option value="Belum Lunas">Status: Belum Lunas</option>
+            <option value="Terlambat">Status: Terlambat</option>
+            <option value="Lunas">Status: Lunas</option>
+          </select>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. MAIN DYNAMIC CONTENT AREA -->
+    <section id="contentArea" class="min-h-[320px]">
+      <!-- Rendered dynamically by JS -->
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="mt-auto border-t border-slate-200/80 bg-white py-5 px-4 text-center text-xs text-slate-500">
+    <p><strong class="text-slate-700">CatatLunas</strong> &mdash; Seluruh data disimpan secara lokal &amp; privat di browser Anda.</p>
+  </footer>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 1: TAMBAH / EDIT TRANSAKSI (Semua field kosong secara default)  -->
+  <!-- ===================================================================== -->
+  <div id="txModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-sm">
+    <div class="bg-white w-full max-w-lg rounded-2xl shadow-2xl border border-slate-200 overflow-hidden animate-fade-up max-h-[92vh] flex flex-col">
+      <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
+        <div>
+          <h2 id="txModalTitle" class="text-lg font-bold text-slate-900">Catat Transaksi Baru</h2>
+          <p id="txModalSubtitle" class="text-xs text-slate-500">Masukkan rincian piutang atau hutang Anda</p>
+        </div>
+        <button type="button" data-close-modal="txModal" class="p-2 rounded-xl text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+          </svg>
+        </button>
+      </div>
+
+      <form id="txForm" class="p-6 space-y-4 overflow-y-auto" autocomplete="off" novalidate>
+        <input type="hidden" id="txEditId" value="" />
+
+        <!-- Peran -->
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-2">Peran Anda <span class="text-rose-600">*</span></label>
+          <div class="grid grid-cols-2 gap-2.5">
+            <label class="cursor-pointer">
+              <input type="radio" name="role" value="kreditur" checked class="peer sr-only" />
+              <div class="p-3 rounded-xl border-2 border-slate-200 peer-checked:border-emerald-500 peer-checked:bg-emerald-50/70 transition text-center">
+                <p class="text-sm font-bold text-slate-800 peer-checked:text-emerald-700">Kreditur (Piutang)</p>
+                <p class="text-[11px] text-slate-500 mt-0.5">Orang lain berhutang ke saya</p>
+              </div>
+            </label>
+            <label class="cursor-pointer">
+              <input type="radio" name="role" value="debitur" class="peer sr-only" />
+              <div class="p-3 rounded-xl border-2 border-slate-200 peer-checked:border-rose-500 peer-checked:bg-rose-50/70 transition text-center">
+                <p class="text-sm font-bold text-slate-800 peer-checked:text-rose-700">Debitur (Hutang)</p>
+                <p class="text-[11px] text-slate-500 mt-0.5">Saya berhutang ke orang lain</p>
+              </div>
+            </label>
+          </div>
+        </div>
+
+        <!-- Nama Orang & No WhatsApp -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+          <div>
+            <label for="txPerson" class="block text-xs font-semibold text-slate-600 mb-1.5">Nama Pihak / Orang <span class="text-rose-600">*</span></label>
+            <input
+              id="txPerson"
+              list="personSuggestions"
+              type="text"
+              required
+              value=""
+              placeholder="Contoh: Budi Santoso"
+              class="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500"
+            />
+            <datalist id="personSuggestions"></datalist>
+          </div>
+          <div>
+            <label for="txPhone" class="block text-xs font-semibold text-slate-600 mb-1.5">No. WhatsApp (Opsional)</label>
+            <input
+              id="txPhone"
+              type="tel"
+              value=""
+              placeholder="Contoh: 081234567890"
+              class="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500"
+            />
+          </div>
+        </div>
+
+        <!-- Nominal & Kategori -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+          <div>
+            <label for="txAmount" class="block text-xs font-semibold text-slate-600 mb-1.5">Nominal (Rp) <span class="text-rose-600">*</span></label>
+            <input
+              id="txAmount"
+              type="text"
+              inputmode="numeric"
+              required
+              value=""
+              placeholder="Contoh: 500.000"
+              class="w-full px-3.5 py-2.5 text-sm font-semibold bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500"
+            />
+          </div>
+          <div>
+            <label for="txCategory" class="block text-xs font-semibold text-slate-600 mb-1.5">Kategori <span class="text-rose-600">*</span></label>
+            <select id="txCategory" required class="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500">
+              <option value="" disabled selected>Pilih kategori...</option>
+              <option value="Pribadi">Pribadi</option>
+              <option value="Bisnis">Bisnis</option>
+              <option value="Keluarga">Keluarga</option>
+              <option value="Teman">Teman</option>
+              <option value="Darurat">Darurat</option>
+              <option value="Lainnya">Lainnya</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Tanggal Transaksi & Jatuh Tempo (Hybrid dd/mm/yyyy + Calendar Picker) -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+          <!-- Tanggal Transaksi -->
+          <div>
+            <label for="txDate" class="block text-xs font-semibold text-slate-600 mb-1.5">
+              Tanggal Transaksi <span class="text-rose-600">*</span>
+            </label>
+            <div class="relative flex items-center">
+              <input
+                id="txDate"
+                type="text"
+                inputmode="numeric"
+                maxlength="10"
+                required
+                value=""
+                placeholder="dd/mm/yyyy"
+                class="w-full pl-3.5 pr-10 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500"
+              />
+              <div class="absolute right-1.5 top-1/2 -translate-y-1/2 w-8 h-8 rounded-lg flex items-center justify-center text-slate-500 hover:text-slate-800 hover:bg-slate-200/70 transition overflow-hidden">
+                <svg class="w-4 h-4 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 012.25-2.25h13.5A2.25 2.25 0 0121 7.5v11.25m-18 0A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75m-18 0v-7.5A2.25 2.25 0 015.25 9h13.5A2.25 2.25 0 0121 11.25v7.5"/>
+                </svg>
+                <input
+                  id="txDatePicker"
+                  type="date"
+                  tabindex="-1"
+                  aria-label="Pilih Tanggal Transaksi"
+                  class="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
+                />
+              </div>
+            </div>
+          </div>
+
+          <!-- Tanggal Jatuh Tempo (Otomatis Opsional untuk kategori Pribadi) -->
+          <div>
+            <label for="txDueDate" class="flex items-center flex-wrap gap-1.5 text-xs font-semibold text-slate-600 mb-1.5">
+              <span>Tanggal Jatuh Tempo</span>
+              <span id="txDueDateRequiredStar" class="text-rose-600 font-bold">*</span>
+              <span id="txDueDateOptionalBadge" class="hidden text-[10px] font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 px-1.5 py-0.5 rounded-md">
+                (Opsional untuk kategori Pribadi)
+              </span>
+            </label>
+            <div class="relative flex items-center">
+              <input
+                id="txDueDate"
+                type="text"
+                inputmode="numeric"
+                maxlength="10"
+                required
+                value=""
+                placeholder="dd/mm/yyyy"
+                class="w-full pl-3.5 pr-10 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500"
+              />
+              <div class="absolute right-1.5 top-1/2 -translate-y-1/2 w-8 h-8 rounded-lg flex items-center justify-center text-slate-500 hover:text-slate-800 hover:bg-slate-200/70 transition overflow-hidden">
+                <svg class="w-4 h-4 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 012.25-2.25h13.5A2.25 2.25 0 0121 7.5v11.25m-18 0A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75m-18 0v-7.5A2.25 2.25 0 015.25 9h13.5A2.25 2.25 0 0121 11.25v7.5"/>
+                </svg>
+                <input
+                  id="txDueDatePicker"
+                  type="date"
+                  tabindex="-1"
+                  aria-label="Pilih Tanggal Jatuh Tempo"
+                  class="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
+                />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Catatan -->
+        <div>
+          <label for="txNote" class="block text-xs font-semibold text-slate-600 mb-1.5">Catatan / Keperluan (Opsional)</label>
+          <textarea id="txNote" rows="2" placeholder="Tulis keterangan tambahan jika ada..." class="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500 resize-none"></textarea>
+        </div>
+
+        <p id="txFormError" class="hidden text-xs font-semibold text-rose-600 bg-rose-50 px-3 py-2 rounded-xl border border-rose-200"></p>
+
+        <div class="pt-2 flex items-center justify-end gap-2.5">
+          <button type="button" data-close-modal="txModal" class="px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 transition">
+            Batal
+          </button>
+          <button id="txSubmitBtn" type="submit" class="px-5 py-2.5 rounded-xl text-sm font-semibold text-white bg-slate-900 hover:bg-slate-800 shadow-sm transition">
+            Simpan Transaksi
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 2: CATAT PEMBAYARAN / CICILAN                                   -->
+  <!-- ===================================================================== -->
+  <div id="payModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-sm">
+    <div class="bg-white w-full max-w-md rounded-2xl shadow-2xl border border-slate-200 overflow-hidden animate-fade-up">
+      <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
+        <div>
+          <h2 class="text-lg font-bold text-slate-900">Catat Pembayaran / Cicilan</h2>
+          <p id="payModalSubtitle" class="text-xs text-slate-500"></p>
+        </div>
+        <button type="button" data-close-modal="payModal" class="p-2 rounded-xl text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+          </svg>
+        </button>
+      </div>
+
+      <form id="payForm" class="p-6 space-y-4" autocomplete="off" novalidate>
+        <input type="hidden" id="payTxId" value="" />
+
+        <!-- Info Sisa -->
+        <div class="p-4 rounded-xl bg-slate-50 border border-slate-200/80 flex items-center justify-between">
+          <div>
+            <p class="text-xs text-slate-500 font-medium">Sisa Belum Dibayar</p>
+            <p id="payRemainingDisplay" class="text-xl font-extrabold text-slate-900 mt-0.5">Rp 0</p>
+          </div>
+          <span id="payRoleBadge" class="text-xs font-bold px-2.5 py-1 rounded-lg"></span>
+        </div>
+
+        <!-- Pilihan Cepat -->
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-2">Pilihan Cepat</label>
+          <div class="grid grid-cols-3 gap-2">
+            <button type="button" data-quick-pct="0.25" class="quick-pay-btn py-2 px-3 rounded-xl text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 transition">
+              25%
+            </button>
+            <button type="button" data-quick-pct="0.50" class="quick-pay-btn py-2 px-3 rounded-xl text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 transition">
+              50%
+            </button>
+            <button type="button" data-quick-pct="1" class="quick-pay-btn py-2 px-3 rounded-xl text-xs font-bold bg-emerald-100 hover:bg-emerald-200 text-emerald-800 transition">
+              Lunasi Semua
+            </button>
+          </div>
+        </div>
+
+        <!-- Nominal Bayar (Kosong secara default) -->
+        <div>
+          <label for="payAmount" class="block text-xs font-semibold text-slate-600 mb-1.5">Nominal Pembayaran (Rp) <span class="text-rose-600">*</span></label>
+          <input
+            id="payAmount"
+            type="text"
+            inputmode="numeric"
+            required
+            value=""
+            placeholder="Masukkan nominal bayar"
+            class="w-full px-3.5 py-2.5 text-base font-bold bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500"
+          />
+        </div>
+
+        <!-- Tanggal Bayar (Hybrid dd/mm/yyyy) & Catatan Cicilan -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="payDate" class="block text-xs font-semibold text-slate-600 mb-1.5">Tanggal Bayar <span class="text-rose-600">*</span></label>
+            <div class="relative flex items-center">
+              <input
+                id="payDate"
+                type="text"
+                inputmode="numeric"
+                maxlength="10"
+                required
+                value=""
+                placeholder="dd/mm/yyyy"
+                class="w-full pl-3 pr-9 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500"
+              />
+              <div class="absolute right-1 top-1/2 -translate-y-1/2 w-8 h-8 rounded-lg flex items-center justify-center text-slate-500 hover:text-slate-800 hover:bg-slate-200/70 transition overflow-hidden">
+                <svg class="w-4 h-4 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 012.25-2.25h13.5A2.25 2.25 0 0121 7.5v11.25m-18 0A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75m-18 0v-7.5A2.25 2.25 0 015.25 9h13.5A2.25 2.25 0 0121 11.25v7.5"/>
+                </svg>
+                <input
+                  id="payDatePicker"
+                  type="date"
+                  tabindex="-1"
+                  aria-label="Pilih Tanggal Pembayaran"
+                  class="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
+                />
+              </div>
+            </div>
+          </div>
+          <div>
+            <label for="payNote" class="block text-xs font-semibold text-slate-600 mb-1.5">Catatan Cicilan</label>
+            <input id="payNote" type="text" value="" placeholder="Contoh: Transfer bank" class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500" />
+          </div>
+        </div>
+
+        <p id="payErrorMsg" class="hidden text-xs font-semibold text-rose-600 bg-rose-50 px-3 py-2 rounded-xl border border-rose-200"></p>
+
+        <div class="pt-2 flex items-center justify-end gap-2.5">
+          <button type="button" data-close-modal="payModal" class="px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 transition">
+            Batal
+          </button>
+          <button type="submit" class="px-5 py-2.5 rounded-xl text-sm font-semibold text-white bg-emerald-600 hover:bg-emerald-700 shadow-sm transition">
+            Potong Saldo Sekarang
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 3: CUSTOM CONFIRMATION DIALOG (Pengganti confirm() native)      -->
+  <!-- ===================================================================== -->
+  <div id="confirmModal" class="hidden fixed inset-0 z-[60] flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-sm">
+    <div class="bg-white w-full max-w-sm rounded-2xl shadow-2xl border border-slate-200 p-6 animate-fade-up">
+      <h3 id="confirmTitle" class="text-base font-bold text-slate-900">Konfirmasi</h3>
+      <p id="confirmMessage" class="mt-2 text-sm text-slate-600 leading-relaxed"></p>
+      <div class="mt-5 flex items-center justify-end gap-2.5">
+        <button id="confirmCancelBtn" type="button" class="px-4 py-2 rounded-xl text-sm font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 transition">
+          Batal
+        </button>
+        <button id="confirmOkBtn" type="button" class="px-4 py-2 rounded-xl text-sm font-semibold text-white bg-rose-600 hover:bg-rose-700 transition">
+          Ya, Lanjutkan
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 4: KONFIRMASI RESTORE BACKUP JSON                               -->
+  <!-- ===================================================================== -->
+  <div id="restoreModal" class="hidden fixed inset-0 z-[60] flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-sm">
+    <div class="bg-white w-full max-w-md rounded-2xl shadow-2xl border border-slate-200 overflow-hidden animate-fade-up max-h-[92vh] flex flex-col">
+      <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
+        <div>
+          <h2 class="text-lg font-bold text-slate-900">Konfirmasi Restore Backup</h2>
+          <p class="text-xs text-slate-500">Periksa ringkasan file cadangan sebelum memulihkan</p>
+        </div>
+        <button type="button" data-close-modal="restoreModal" class="p-2 rounded-xl text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+          </svg>
+        </button>
+      </div>
+
+      <div class="p-6 space-y-4 overflow-y-auto">
+        <!-- Ringkasan File Backup -->
+        <div class="p-4 rounded-xl bg-slate-50 border border-slate-200/80 space-y-2.5">
+          <div class="flex items-center justify-between gap-2 text-xs">
+            <span class="text-slate-500 font-medium">Nama File</span>
+            <span id="restoreFileName" class="font-bold text-slate-800 truncate max-w-[220px]">-</span>
+          </div>
+          <div class="flex items-center justify-between gap-2 text-xs">
+            <span class="text-slate-500 font-medium">Tanggal Backup</span>
+            <span id="restoreExportDate" class="font-semibold text-slate-700">-</span>
+          </div>
+          <div class="pt-2 border-t border-slate-200/80 grid grid-cols-3 gap-2 text-center">
+            <div class="bg-white rounded-lg p-2 border border-slate-200/70">
+              <p class="text-[10px] font-semibold uppercase text-slate-400">Total</p>
+              <p id="restoreTotalCount" class="text-sm font-extrabold text-slate-900 mt-0.5">0</p>
+            </div>
+            <div class="bg-emerald-50/70 rounded-lg p-2 border border-emerald-100">
+              <p class="text-[10px] font-semibold uppercase text-emerald-700">Piutang</p>
+              <p id="restoreKrediturCount" class="text-sm font-extrabold text-emerald-800 mt-0.5">0</p>
+            </div>
+            <div class="bg-rose-50/70 rounded-lg p-2 border border-rose-100">
+              <p class="text-[10px] font-semibold uppercase text-rose-700">Hutang</p>
+              <p id="restoreDebiturCount" class="text-sm font-extrabold text-rose-800 mt-0.5">0</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Pilihan Mode Restore -->
+        <div class="space-y-2.5">
+          <label class="block text-xs font-semibold text-slate-600">Pilih Mode Pemulihan Data</label>
+
+          <label class="block cursor-pointer">
+            <input type="radio" name="restoreMode" value="merge" checked class="peer sr-only" />
+            <div class="p-3.5 rounded-xl border-2 border-slate-200 peer-checked:border-emerald-500 peer-checked:bg-emerald-50/60 transition">
+              <div class="flex items-center justify-between gap-2">
+                <p class="text-sm font-bold text-slate-900">Gabungkan Data (Merge)</p>
+                <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">Disarankan</span>
+              </div>
+              <p class="text-xs text-slate-600 mt-1 leading-relaxed">
+                Menambahkan transaksi dari file backup tanpa menghapus data saat ini. Transaksi duplikat (ID sama) akan dilewati otomatis.
+              </p>
+            </div>
+          </label>
+
+          <label class="block cursor-pointer">
+            <input type="radio" name="restoreMode" value="replace" class="peer sr-only" />
+            <div class="p-3.5 rounded-xl border-2 border-slate-200 peer-checked:border-rose-500 peer-checked:bg-rose-50/60 transition">
+              <p class="text-sm font-bold text-slate-900">Timpa Semua Data (Replace)</p>
+              <p class="text-xs text-slate-600 mt-1 leading-relaxed">
+                Menghapus seluruh data yang ada di browser ini saat ini dan menggantinya sepenuhnya dengan data dari file backup.
+              </p>
+            </div>
+          </label>
+        </div>
+
+        <div class="pt-2 flex items-center justify-end gap-2.5">
+          <button type="button" data-close-modal="restoreModal" class="px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 transition">
+            Batal
+          </button>
+          <button id="confirmRestoreBtn" type="button" class="px-5 py-2.5 rounded-xl text-sm font-semibold text-white bg-slate-900 hover:bg-slate-800 shadow-sm transition">
+            Pulihkan Data
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- TOAST NOTIFICATION CONTAINER                                          -->
+  <!-- ===================================================================== -->
+  <div id="toastContainer" class="fixed bottom-5 right-5 z-[70] flex flex-col gap-2 max-w-xs w-full pointer-events-none"></div>
+
+  <!-- ===================================================================== -->
+  <!-- APPLICATION JAVASCRIPT                                                -->
+  <!-- ===================================================================== -->
+  <script>
+    (function () {
+      'use strict';
+
+      // ===================================================================
+      // 1. KONSTANTA & STATE APLIKASI (Tanpa Data Demo)
+      // ===================================================================
+      const STORAGE_KEY = 'catatlunas_clean_v2';
+
+      const state = {
+        transactions: [], // Selalu diawali array kosong jika belum ada data tersimpan
+        activeTab: 'all', // 'all' | 'kreditur' | 'debitur' | 'people' | 'categories'
+        selectedPerson: null,
+        selectedCategory: null,
+        searchQuery: '',
+        categoryFilter: 'Semua',
+        statusFilter: 'Semua',
+        expandedHistoryIds: new Set(),
+        bannerDismissed: false,
+      };
+
+      let confirmCallback = null;
+      let pendingRestoreData = null;
+
+      // ===================================================================
+      // 2. FUNGSI UTILITAS FORMAT RUPIAH & TANGGAL (dd/mm/yyyy)
+      // ===================================================================
+
+      /** Format integer ke format Rupiah (contoh: Rp 1.500.000) */
+      function formatRupiah(amount) {
+        const num = Math.round(Number(amount) || 0);
+        const absStr = Math.abs(num)
+          .toString()
+          .replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+        return (num < 0 ? '-Rp ' : 'Rp ') + absStr;
+      }
+
+      /** Ubah string input angka bertitik menjadi integer */
+      function parseRupiahInput(val) {
+        if (!val) return 0;
+        const cleaned = String(val).replace(/[^0-9]/g, '');
+        return parseInt(cleaned, 10) || 0;
+      }
+
+      /** Format pemisah ribuan otomatis saat user mengetik nominal */
+      function bindCurrencyFormatter(inputEl) {
+        inputEl.addEventListener('input', () => {
+          const num = parseRupiahInput(inputEl.value);
+          inputEl.value = num > 0 ? num.toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.') : '';
+        });
+      }
+
+      /** Dapatkan tanggal hari ini dalam format YYYY-MM-DD (untuk nama file) */
+      function getTodayISO() {
+        const d = new Date();
+        const y = d.getFullYear();
+        const m = String(d.getMonth() + 1).padStart(2, '0');
+        const day = String(d.getDate()).padStart(2, '0');
+        return `${y}-${m}-${day}`;
+      }
+
+      /**
+       * Validasi & parse string tanggal format dd/mm/yyyy.
+       * Mengembalikan { date, iso, dmy } jika valid, atau null jika tidak valid.
+       */
+      function parseDateDMY(str) {
+        if (!str || typeof str !== 'string') return null;
+        const trimmed = str.trim();
+        const match = trimmed.match(/^(\d{2})\/(\d{2})\/(\d{4})$/);
+        if (!match) return null;
+
+        const day = parseInt(match[1], 10);
+        const month = parseInt(match[2], 10);
+        const year = parseInt(match[3], 10);
+
+        if (year < 1900 || year > 2100 || month < 1 || month > 12 || day < 1 || day > 31) {
+          return null;
+        }
+
+        const dateObj = new Date(year, month - 1, day);
+        // Pastikan kalender nyata (contoh: tolak 31/02/2026)
+        if (
+          dateObj.getFullYear() !== year ||
+          dateObj.getMonth() !== month - 1 ||
+          dateObj.getDate() !== day
+        ) {
+          return null;
+        }
+
+        const dd = String(day).padStart(2, '0');
+        const mm = String(month).padStart(2, '0');
+        const yyyy = String(year);
+        return {
+          date: dateObj,
+          iso: `${yyyy}-${mm}-${dd}`,
+          dmy: `${dd}/${mm}/${yyyy}`,
+        };
+      }
+
+      /**
+       * Konversi tanggal tersimpan (YYYY-MM-DD atau dd/mm/yyyy) ke format dd/mm/yyyy.
+       * Mengembalikan '-' jika kosong/tidak valid.
+       */
+      function formatDateDMY(dateStr) {
+        if (!dateStr) return '-';
+        const str = String(dateStr).trim();
+
+        // Jika sudah dd/mm/yyyy
+        const dmyParsed = parseDateDMY(str);
+        if (dmyParsed) return dmyParsed.dmy;
+
+        // Jika format ISO YYYY-MM-DD
+        const isoMatch = str.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+        if (isoMatch) {
+          return `${isoMatch[3]}/${isoMatch[2]}/${isoMatch[1]}`;
+        }
+
+        return '-';
+      }
+
+      /** Konversi tanggal (YYYY-MM-DD atau dd/mm/yyyy) ke objek Date lokal pukul 00:00:00 */
+      function toLocalDate(dateStr) {
+        if (!dateStr) return null;
+        const str = String(dateStr).trim();
+
+        const isoMatch = str.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+        if (isoMatch) {
+          const d = new Date(Number(isoMatch[1]), Number(isoMatch[2]) - 1, Number(isoMatch[3]));
+          d.setHours(0, 0, 0, 0);
+          return isNaN(d.getTime()) ? null : d;
+        }
+
+        const dmyParsed = parseDateDMY(str);
+        if (dmyParsed) {
+          dmyParsed.date.setHours(0, 0, 0, 0);
+          return dmyParsed.date;
+        }
+
+        return null;
+      }
+
+      /**
+       * Hubungkan input teks dd/mm/yyyy (dengan auto-slash) dengan native <input type="date"> tersembunyi.
+       */
+      function bindHybridDateInput(textInputId, pickerInputId) {
+        const textInput = document.getElementById(textInputId);
+        const pickerInput = document.getElementById(pickerInputId);
+        if (!textInput || !pickerInput) return;
+
+        // Auto-formatting dd/mm/yyyy saat user mengetik
+        textInput.addEventListener('input', () => {
+          const digits = textInput.value.replace(/\D/g, '').slice(0, 8);
+          let formatted = digits;
+          if (digits.length > 4) {
+            formatted = `${digits.slice(0, 2)}/${digits.slice(2, 4)}/${digits.slice(4)}`;
+          } else if (digits.length > 2) {
+            formatted = `${digits.slice(0, 2)}/${digits.slice(2)}`;
+          }
+          textInput.value = formatted;
+
+          const parsed = parseDateDMY(formatted);
+          pickerInput.value = parsed ? parsed.iso : '';
+        });
+
+        // Sinkronisasi saat user memilih tanggal dari kalender native
+        pickerInput.addEventListener('change', () => {
+          if (pickerInput.value) {
+            textInput.value = formatDateDMY(pickerInput.value);
+            textInput.dispatchEvent(new Event('change', { bubbles: true }));
+          }
+        });
+
+        // Pastikan klik pada overlay picker langsung membuka kalender pada browser desktop modern
+        pickerInput.addEventListener('click', () => {
+          if (typeof pickerInput.showPicker === 'function') {
+            try {
+              pickerInput.showPicker();
+            } catch (_) {
+              // Fallback ke perilaku native browser
+            }
+          }
+        });
+      }
+
+      /** Hitung selisih hari antara tanggal jatuh tempo dan hari ini. Mengembalikan null jika tanpa jatuh tempo. */
+      function getDaysUntilDue(dueDateStr) {
+        if (!dueDateStr) return null;
+        const due = toLocalDate(dueDateStr);
+        if (!due) return null;
+        const today = new Date();
+        today.setHours(0, 0, 0, 0);
+        return Math.round((due - today) / (1000 * 60 * 60 * 24));
+      }
+
+      /** Escape karakter HTML untuk keamanan XSS */
+      function escapeHTML(str) {
+        return String(str || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      /** Normalisasi nomor WhatsApp ke format internasional 62... */
+      function normalizeWhatsAppNumber(phone) {
+        if (!phone) return '';
+        let digits = String(phone).replace(/[^0-9]/g, '');
+        if (!digits) return '';
+        if (digits.startsWith('0')) {
+          digits = '62' + digits.slice(1);
+        }
+        return digits;
+      }
+
+      /** Hitung metrik real-time per transaksi (aman untuk transaksi tanpa jatuh tempo) */
+      function getTxMetrics(tx) {
+        const paid = (tx.payments || []).reduce((sum, p) => sum + (Number(p.amount) || 0), 0);
+        const remaining = Math.max(0, Number(tx.amount) - paid);
+        const percent = tx.amount > 0 ? Math.min(100, Math.round((paid / tx.amount) * 100)) : 100;
+        const isPaidOff = remaining === 0;
+        const daysLeft = getDaysUntilDue(tx.dueDate);
+        const hasDueDate = daysLeft !== null;
+        const isOverdue = !isPaidOff && hasDueDate && daysLeft < 0;
+        const isUrgent = !isPaidOff && hasDueDate && daysLeft <= 3;
+        return { paid, remaining, percent, isPaidOff, hasDueDate, daysLeft, isOverdue, isUrgent };
+      }
+
+      /** Dapatkan badge status transaksi (Aktif / Mendesak / Terlambat / Lunas) */
+      function getStatusBadge(tx, metrics) {
+        if (metrics.isPaidOff) {
+          return {
+            label: 'Lunas',
+            dueText: 'Lunas',
+            className: 'bg-emerald-100 text-emerald-800 border-emerald-200',
+          };
+        }
+        if (!metrics.hasDueDate) {
+          return {
+            label: 'Aktif',
+            dueText: 'Tanpa jatuh tempo',
+            className: 'bg-slate-100 text-slate-700 border-slate-200',
+          };
+        }
+        if (metrics.isOverdue) {
+          return {
+            label: `Terlambat ${Math.abs(metrics.daysLeft)} hari`,
+            dueText: `Terlambat ${Math.abs(metrics.daysLeft)} hari`,
+            className: 'bg-rose-100 text-rose-800 border-rose-200',
+          };
+        }
+        if (metrics.daysLeft === 0) {
+          return {
+            label: 'Mendesak • Hari Ini',
+            dueText: 'Jatuh tempo hari ini',
+            className: 'bg-amber-100 text-amber-800 border-amber-300',
+          };
+        }
+        if (metrics.daysLeft <= 3) {
+          return {
+            label: `Mendesak • H-${metrics.daysLeft}`,
+            dueText: `H-${metrics.daysLeft} jatuh tempo`,
+            className: 'bg-amber-50 text-amber-700 border-amber-200',
+          };
+        }
+        return {
+          label: 'Aktif',
+          dueText: `Tempo ${formatDateDMY(tx.dueDate)}`,
+          className: 'bg-slate-100 text-slate-700 border-slate-200',
+        };
+      }
+
+      /** Buat teks pengingat pembayaran yang sopan (format dd/mm/yyyy & aman tanpa jatuh tempo) */
+      function buildReminderMessage(tx) {
+        const { remaining, hasDueDate, daysLeft } = getTxMetrics(tx);
+        const nominalStr = formatRupiah(remaining);
+        const noteText = tx.note ? ` (${tx.note})` : '';
+
+        if (tx.role === 'kreditur') {
+          if (!hasDueDate) {
+            return `Halo ${tx.person}, sekadar mengingatkan dengan sopan terkait sisa pinjaman${noteText} sebesar ${nominalStr}. Mohon kabarnya jika sudah melakukan pembayaran ya. Terima kasih banyak!`;
+          }
+          const dueStr = formatDateDMY(tx.dueDate);
+          const waktuInfo =
+            daysLeft < 0
+              ? `yang sudah melewati tanggal jatuh tempo (${dueStr})`
+              : daysLeft === 0
+              ? `yang jatuh tempo hari ini (${dueStr})`
+              : `yang jatuh tempo pada ${dueStr}`;
+          return `Halo ${tx.person}, sekadar mengingatkan dengan sopan terkait sisa pinjaman${noteText} sebesar ${nominalStr} ${waktuInfo}. Mohon kabarnya jika sudah melakukan pembayaran ya. Terima kasih banyak!`;
+        }
+
+        if (!hasDueDate) {
+          return `Halo ${tx.person}, saya ingin mengonfirmasi sisa pinjaman saya${noteText} sebesar ${nominalStr}. Saya sedang menyiapkan pembayarannya dan akan segera mengabari setelah ditransfer. Terima kasih atas pengertiannya.`;
+        }
+        const dueStr = formatDateDMY(tx.dueDate);
+        return `Halo ${tx.person}, saya ingin mengonfirmasi sisa pinjaman saya${noteText} sebesar ${nominalStr} dengan jatuh tempo ${dueStr}. Saya sedang menyiapkan pembayarannya dan akan segera mengabari setelah ditransfer. Terima kasih atas pengertiannya.`;
+      }
+
+      /** Buat URL WhatsApp (menggunakan nomor WA jika diisi) */
+      function buildWhatsAppUrl(tx) {
+        const phone = normalizeWhatsAppNumber(tx.phone);
+        const text = encodeURIComponent(buildReminderMessage(tx));
+        return phone ? `https://wa.me/${phone}?text=${text}` : `https://wa.me/?text=${text}`;
+      }
+
+      /** Salin teks ke clipboard secara aman (mendukung iFrame) */
+      function copyTextToClipboard(text) {
+        try {
+          const textarea = document.createElement('textarea');
+          textarea.value = text;
+          textarea.style.position = 'fixed';
+          textarea.style.opacity = '0';
+          document.body.appendChild(textarea);
+          textarea.focus();
+          textarea.select();
+          const ok = document.execCommand('copy');
+          document.body.removeChild(textarea);
+          if (ok) {
+            showToast('Pesan pengingat berhasil disalin!', 'success');
+          } else {
+            showToast('Gagal menyalin pesan ke clipboard.', 'error');
+          }
+        } catch (err) {
+          showToast('Tidak dapat mengakses clipboard.', 'error');
+        }
+      }
+
+      /** Tampilkan Toast Notification halus */
+      function showToast(message, type = 'success') {
+        const container = document.getElementById('toastContainer');
+        const toast = document.createElement('div');
+        const colorClass =
+          type === 'error'
+            ? 'bg-rose-600 text-white'
+            : type === 'info'
+            ? 'bg-slate-800 text-white'
+            : 'bg-emerald-600 text-white';
+
+        toast.className = `pointer-events-auto px-4 py-3 rounded-xl shadow-lg text-xs font-semibold flex items-center gap-2.5 animate-fade-up ${colorClass}`;
+        toast.innerHTML = `<span class="flex-1">${escapeHTML(message)}</span>`;
+        container.appendChild(toast);
+
+        setTimeout(() => {
+          toast.style.opacity = '0';
+          toast.style.transform = 'translateY(8px)';
+          toast.style.transition = 'all 0.25s ease';
+          setTimeout(() => toast.remove(), 260);
+        }, 3000);
+      }
+
+      /** Custom Confirmation Dialog */
+      function showConfirm(title, message, okLabel, onConfirm) {
+        document.getElementById('confirmTitle').textContent = title;
+        document.getElementById('confirmMessage').textContent = message;
+        document.getElementById('confirmOkBtn').textContent = okLabel || 'Ya, Lanjutkan';
+        confirmCallback = onConfirm;
+        openModal('confirmModal');
+      }
+
+      // ===================================================================
+      // 3. PERSISTENSI LOCALSTORAGE (Murni Kosong di Awal)
+      // ===================================================================
+
+      function saveToStorage() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state.transactions));
+        } catch (err) {
+          showToast('Gagal menyimpan data ke penyimpanan browser.', 'error');
+        }
+      }
+
+      function loadFromStorage() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (Array.isArray(parsed)) {
+              state.transactions = parsed;
+              return;
+            }
+          }
+        } catch (err) {
+          console.error('Gagal membaca localStorage:', err);
+        }
+        // Tidak ada data demo: mulai dengan array kosong []
+        state.transactions = [];
+      }
+
+      // ===================================================================
+      // 4. AGREGASI DATA (Pengingat, Per Orang, Per Kategori, Filter)
+      // ===================================================================
+
+      function getReminderTransactions() {
+        return state.transactions
+          .map((tx) => ({ tx, metrics: getTxMetrics(tx) }))
+          .filter(({ metrics }) => metrics.isUrgent)
+          .sort((a, b) => a.metrics.daysLeft - b.metrics.daysLeft);
+      }
+
+      /** Kelompokkan transaksi berdasarkan nama orang (case-insensitive) */
+      function getPeopleSummaries() {
+        const map = new Map();
+        state.transactions.forEach((tx) => {
+          const cleanName = tx.person.trim();
+          const key = cleanName.toLowerCase();
+          if (!map.has(key)) {
+            map.set(key, {
+              name: cleanName,
+              phone: tx.phone || '',
+              totalPiutangRemaining: 0,
+              totalHutangRemaining: 0,
+              txCount: 0,
+              activeCount: 0,
+              transactions: [],
+            });
+          }
+          const entry = map.get(key);
+          if (!entry.phone && tx.phone) entry.phone = tx.phone;
+          const { remaining, isPaidOff } = getTxMetrics(tx);
+          entry.txCount += 1;
+          if (!isPaidOff) entry.activeCount += 1;
+          if (tx.role === 'kreditur') {
+            entry.totalPiutangRemaining += remaining;
+          } else {
+            entry.totalHutangRemaining += remaining;
+          }
+          entry.transactions.push(tx);
+        });
+
+        return Array.from(map.values())
+          .map((p) => ({
+            ...p,
+            netBalance: p.totalPiutangRemaining - p.totalHutangRemaining,
+          }))
+          .sort((a, b) => Math.abs(b.netBalance) - Math.abs(a.netBalance));
+      }
+
+      /** Kelompokkan transaksi berdasarkan kategori */
+      function getCategorySummaries() {
+        const map = new Map();
+        state.transactions.forEach((tx) => {
+          const cat = tx.category || 'Lainnya';
+          if (!map.has(cat)) {
+            map.set(cat, {
+              category: cat,
+              totalPiutangRemaining: 0,
+              totalHutangRemaining: 0,
+              txCount: 0,
+              activeCount: 0,
+              transactions: [],
+            });
+          }
+          const entry = map.get(cat);
+          const { remaining, isPaidOff } = getTxMetrics(tx);
+          entry.txCount += 1;
+          if (!isPaidOff) entry.activeCount += 1;
+          if (tx.role === 'kreditur') {
+            entry.totalPiutangRemaining += remaining;
+          } else {
+            entry.totalHutangRemaining += remaining;
+          }
+          entry.transactions.push(tx);
+        });
+
+        return Array.from(map.values())
+          .map((c) => ({
+            ...c,
+            netBalance: c.totalPiutangRemaining - c.totalHutangRemaining,
+          }))
+          .sort((a, b) => b.txCount - a.txCount);
+      }
+
+      /** Filter daftar transaksi sesuai tab, pencarian, kategori, dan status */
+      function getFilteredTransactions(sourceList, ignoreTabRole = false) {
+        const query = state.searchQuery.trim().toLowerCase();
+        return sourceList
+          .filter((tx) => {
+            if (!ignoreTabRole) {
+              if (state.activeTab === 'kreditur' && tx.role !== 'kreditur') return false;
+              if (state.activeTab === 'debitur' && tx.role !== 'debitur') return false;
+            }
+            if (state.categoryFilter !== 'Semua' && tx.category !== state.categoryFilter) return false;
+
+            const metrics = getTxMetrics(tx);
+            if (state.statusFilter === 'Belum Lunas' && metrics.isPaidOff) return false;
+            if (state.statusFilter === 'Terlambat' && !metrics.isOverdue) return false;
+            if (state.statusFilter === 'Lunas' && !metrics.isPaidOff) return false;
+
+            if (query) {
+              const haystack = `${tx.person} ${tx.note || ''} ${tx.category} ${tx.phone || ''}`.toLowerCase();
+              if (!haystack.includes(query)) return false;
+            }
+            return true;
+          })
+          .sort((a, b) => {
+            const mA = getTxMetrics(a);
+            const mB = getTxMetrics(b);
+            if (mA.isPaidOff !== mB.isPaidOff) return mA.isPaidOff ? 1 : -1;
+            const daysA = mA.hasDueDate ? mA.daysLeft : Number.POSITIVE_INFINITY;
+            const daysB = mB.hasDueDate ? mB.daysLeft : Number.POSITIVE_INFINITY;
+            return daysA - daysB;
+          });
+      }
+
+      // ===================================================================
+      // 5. RENDER UI
+      // ===================================================================
+
+      function renderAll() {
+        renderDashboardStats();
+        renderOverdueBanner();
+        renderNotificationDropdown();
+        renderTabs();
+        renderPersonSuggestions();
+        renderContentArea();
+      }
+
+      function renderDashboardStats() {
+        let totalPiutang = 0;
+        let countPiutangAktif = 0;
+        let totalHutang = 0;
+        let countHutangAktif = 0;
+
+        state.transactions.forEach((tx) => {
+          const { remaining, isPaidOff } = getTxMetrics(tx);
+          if (tx.role === 'kreditur') {
+            totalPiutang += remaining;
+            if (!isPaidOff) countPiutangAktif++;
+          } else {
+            totalHutang += remaining;
+            if (!isPaidOff) countHutangAktif++;
+          }
+        });
+
+        const net = totalPiutang - totalHutang;
+        const reminders = getReminderTransactions();
+        const overdueCount = reminders.filter((r) => r.metrics.isOverdue).length;
+
+        document.getElementById('statTotalPiutang').textContent = formatRupiah(totalPiutang);
+        document.getElementById('statCountPiutang').textContent = `${countPiutangAktif} piutang belum lunas`;
+
+        document.getElementById('statTotalHutang').textContent = formatRupiah(totalHutang);
+        document.getElementById('statCountHutang').textContent = `${countHutangAktif} hutang belum lunas`;
+
+        const netEl = document.getElementById('statNetBalance');
+        const netBadge = document.getElementById('statNetBadge');
+        netEl.textContent = (net > 0 ? '+' : '') + formatRupiah(net);
+
+        if (net > 0) {
+          netEl.className = 'mt-3 text-2xl font-extrabold text-emerald-700 tracking-tight';
+          netBadge.textContent = 'Surplus';
+          netBadge.className = 'text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700';
+        } else if (net < 0) {
+          netEl.className = 'mt-3 text-2xl font-extrabold text-rose-600 tracking-tight';
+          netBadge.textContent = 'Defisit';
+          netBadge.className = 'text-[11px] font-bold px-2 py-0.5 rounded-full bg-rose-100 text-rose-700';
+        } else {
+          netEl.className = 'mt-3 text-2xl font-extrabold text-slate-900 tracking-tight';
+          netBadge.textContent = 'Seimbang';
+          netBadge.className = 'text-[11px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600';
+        }
+
+        document.getElementById('statReminderCount').textContent = `${reminders.length} Tagihan`;
+        document.getElementById('statReminderSub').textContent =
+          overdueCount > 0
+            ? `${overdueCount} terlambat • Klik untuk kelola`
+            : reminders.length > 0
+            ? 'Jatuh tempo hari ini / H-3'
+            : 'Belum ada tagihan mendesak';
+
+        // Badge ikon lonceng hanya muncul jika ada tagihan mendesak/terlambat
+        const badge = document.getElementById('notifBadge');
+        if (reminders.length > 0) {
+          badge.textContent = reminders.length > 99 ? '99+' : reminders.length;
+          badge.classList.remove('hidden');
+        } else {
+          badge.classList.add('hidden');
+        }
+      }
+
+      function renderOverdueBanner() {
+        const banner = document.getElementById('overdueBanner');
+        const overdueItems = getReminderTransactions().filter((r) => r.metrics.isOverdue);
+
+        if (overdueItems.length > 0 && !state.bannerDismissed) {
+          const earliest = overdueItems[0];
+          const earliestDate = formatDateDMY(earliest.tx.dueDate);
+          document.getElementById('overdueBannerText').textContent =
+            `Ada ${overdueItems.length} transaksi aktif yang sudah melewati jatuh tempo (terawal: ${earliest.tx.person}, ${earliestDate}).`;
+          banner.classList.remove('hidden');
+        } else {
+          banner.classList.add('hidden');
+        }
+      }
+
+      function renderNotificationDropdown() {
+        const container = document.getElementById('notifListContainer');
+        const reminders = getReminderTransactions();
+
+        if (reminders.length === 0) {
+          container.innerHTML = `
+            <div class="py-8 px-4 text-center">
+              <div class="w-11 h-11 rounded-2xl bg-slate-100 text-slate-400 mx-auto flex items-center justify-center mb-2.5">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M14.857 17.082a23.848 23.848 0 005.454-1.31A8.967 8.967 0 0118 9.75v-.7V9A6 6 0 006 9v.75a8.967 8.967 0 01-2.312 6.022c1.733.64 3.56 1.085 5.455 1.31m5.714 0a24.255 24.255 0 01-5.714 0m5.714 0a3 3 0 11-5.714 0"/>
+                </svg>
+              </div>
+              <p class="text-sm font-bold text-slate-800">Belum ada pengingat</p>
+              <p class="text-xs text-slate-500 mt-1">Notifikasi jatuh tempo (H-3, hari ini, atau terlambat) akan muncul otomatis di sini.</p>
+            </div>
+          `;
+          return;
+        }
+
+        container.innerHTML = reminders
+          .map(({ tx, metrics }) => {
+            const status = getStatusBadge(tx, metrics);
+            const waUrl = buildWhatsAppUrl(tx);
+            return `
+              <div class="bg-white rounded-xl border border-slate-200/80 p-3.5 shadow-sm space-y-2.5">
+                <div class="flex items-start justify-between gap-2">
+                  <div class="min-w-0">
+                    <div class="flex flex-wrap items-center gap-1.5">
+                      <p class="text-sm font-bold text-slate-900 truncate">${escapeHTML(tx.person)}</p>
+                      <span class="text-[10px] font-bold px-1.5 py-0.5 rounded-md ${
+                        tx.role === 'kreditur' ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'
+                      }">
+                        ${tx.role === 'kreditur' ? 'Piutang' : 'Hutang'}
+                      </span>
+                    </div>
+                    <p class="text-xs text-slate-500 mt-0.5">
+                      Sisa <strong class="text-slate-800">${formatRupiah(metrics.remaining)}</strong> &bull; ${formatDateDMY(tx.dueDate)}
+                    </p>
+                  </div>
+                  <span class="shrink-0 text-[10px] font-bold px-2 py-0.5 rounded-lg border ${status.className}">
+                    ${escapeHTML(status.dueText)}
+                  </span>
+                </div>
+                <div class="flex flex-wrap items-center gap-1.5 pt-2 border-t border-slate-100">
+                  <button type="button" data-notif-pay="${tx.id}" class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold text-white bg-slate-900 hover:bg-slate-800 transition">
+                    Catat Bayar
+                  </button>
+                  <button type="button" data-notif-copy="${tx.id}" class="px-2.5 py-1.5 rounded-lg text-[11px] font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 transition">
+                    Salin Pesan
+                  </button>
+                  <a href="${waUrl}" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1.5 rounded-lg text-[11px] font-semibold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 transition">
+                    Kirim WA
+                  </a>
+                </div>
+              </div>
+            `;
+          })
+          .join('');
+      }
+
+      function renderTabs() {
+        const people = getPeopleSummaries();
+        const categories = getCategorySummaries();
+
+        document.getElementById('tabCountAll').textContent = state.transactions.length;
+        document.getElementById('tabCountKreditur').textContent = state.transactions.filter((t) => t.role === 'kreditur').length;
+        document.getElementById('tabCountDebitur').textContent = state.transactions.filter((t) => t.role === 'debitur').length;
+        document.getElementById('tabCountPeople').textContent = people.length;
+        document.getElementById('tabCountCategories').textContent = categories.length;
+
+        document.querySelectorAll('.main-tab').forEach((btn) => {
+          const isActive = btn.dataset.tab === state.activeTab;
+          if (isActive) {
+            btn.className = 'main-tab whitespace-nowrap px-4 py-2.5 rounded-xl text-sm font-bold transition flex items-center gap-2 bg-slate-900 text-white shadow-sm';
+          } else {
+            btn.className = 'main-tab whitespace-nowrap px-4 py-2.5 rounded-xl text-sm font-semibold transition flex items-center gap-2 text-slate-600 hover:bg-slate-100';
+          }
+        });
+      }
+
+      function renderPersonSuggestions() {
+        const datalist = document.getElementById('personSuggestions');
+        const uniqueNames = Array.from(new Set(state.transactions.map((t) => t.person.trim()))).sort();
+        datalist.innerHTML = uniqueNames.map((n) => `<option value="${escapeHTML(n)}"></option>`).join('');
+      }
+
+      function renderContentArea() {
+        const container = document.getElementById('contentArea');
+
+        if (state.activeTab === 'people') {
+          renderPeopleView(container);
+          return;
+        }
+        if (state.activeTab === 'categories') {
+          renderCategoriesView(container);
+          return;
+        }
+
+        // Empty state jika memang belum ada data sama sekali
+        if (state.transactions.length === 0) {
+          container.innerHTML = renderEmptyState(
+            'Belum ada catatan hutang atau piutang',
+            'Mulai catat transaksi pertama Anda sebagai Kreditur (memberi pinjaman) maupun Debitur (meminjam) untuk melacak saldo secara otomatis.',
+            true
+          );
+          return;
+        }
+
+        const filtered = getFilteredTransactions(state.transactions);
+        if (filtered.length === 0) {
+          container.innerHTML = renderEmptyState(
+            'Tidak ada transaksi yang cocok',
+            'Coba ubah kata kunci pencarian, kategori, atau filter status untuk melihat transaksi lainnya.',
+            false
+          );
+          return;
+        }
+
+        container.innerHTML = `
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 items-start">
+            ${filtered.map((tx) => renderTransactionCard(tx)).join('')}
+          </div>
+        `;
+      }
+
+      /** Render Tab Per Orang (Kontak) */
+      function renderPeopleView(container) {
+        const people = getPeopleSummaries();
+        if (people.length === 0) {
+          container.innerHTML = renderEmptyState(
+            'Belum ada daftar kontak',
+            'Setiap nama pihak yang Anda catat akan dikelompokkan otomatis di sini beserta perhitungan saldo bersih (net) dua arah.',
+            true
+          );
+          return;
+        }
+
+        if (!state.selectedPerson || !people.some((p) => p.name.toLowerCase() === state.selectedPerson.toLowerCase())) {
+          state.selectedPerson = people[0].name;
+        }
+
+        const activePerson = people.find((p) => p.name.toLowerCase() === state.selectedPerson.toLowerCase()) || people[0];
+        const filteredPersonTx = getFilteredTransactions(activePerson.transactions, true);
+
+        let netSummaryText = 'Seluruh transaksi dengan kontak ini sudah lunas atau seimbang.';
+        let netColorClass = 'text-slate-700 bg-slate-100 border-slate-200';
+        if (activePerson.netBalance > 0) {
+          netSummaryText = `${activePerson.name} masih memiliki kewajiban bersih kepada Anda sebesar ${formatRupiah(activePerson.netBalance)}.`;
+          netColorClass = 'text-emerald-800 bg-emerald-50 border-emerald-200';
+        } else if (activePerson.netBalance < 0) {
+          netSummaryText = `Anda masih memiliki kewajiban bersih kepada ${activePerson.name} sebesar ${formatRupiah(Math.abs(activePerson.netBalance))}.`;
+          netColorClass = 'text-rose-800 bg-rose-50 border-rose-200';
+        }
+
+        container.innerHTML = `
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+            <!-- Daftar Orang -->
+            <div class="lg:col-span-4 bg-white rounded-2xl border border-slate-200/80 shadow-sm p-3 space-y-2">
+              <div class="px-2 py-1 flex items-center justify-between">
+                <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500">Kontak (${people.length})</h3>
+                <span class="text-[11px] text-slate-400">Saldo Bersih</span>
+              </div>
+              <div class="flex lg:flex-col gap-2 overflow-x-auto lg:overflow-x-visible pb-1 lg:pb-0 no-scrollbar">
+                ${people
+                  .map((p) => {
+                    const isSelected = p.name.toLowerCase() === activePerson.name.toLowerCase();
+                    const initials = p.name
+                      .split(' ')
+                      .filter(Boolean)
+                      .map((w) => w[0])
+                      .join('')
+                      .slice(0, 2)
+                      .toUpperCase();
+                    const netStr =
+                      p.netBalance > 0
+                        ? `+${formatRupiah(p.netBalance)}`
+                        : p.netBalance < 0
+                        ? formatRupiah(p.netBalance)
+                        : 'Seimbang';
+                    const netColor =
+                      p.netBalance > 0 ? 'text-emerald-600' : p.netBalance < 0 ? 'text-rose-600' : 'text-slate-400';
+
+                    return `
+                      <button
+                        type="button"
+                        data-select-person="${escapeHTML(p.name)}"
+                        class="min-w-[210px] lg:min-w-0 w-full text-left p-3 rounded-xl border transition flex items-center justify-between gap-3 ${
+                          isSelected
+                            ? 'bg-slate-900 text-white border-slate-900 shadow-sm'
+                            : 'bg-slate-50/70 hover:bg-slate-100 text-slate-800 border-slate-200/70'
+                        }"
+                      >
+                        <div class="flex items-center gap-2.5 min-w-0">
+                          <div class="w-9 h-9 rounded-full flex items-center justify-center text-xs font-bold shrink-0 ${
+                            isSelected ? 'bg-white/20 text-white' : 'bg-indigo-100 text-indigo-700'
+                          }">
+                            ${escapeHTML(initials)}
+                          </div>
+                          <div class="min-w-0">
+                            <p class="text-sm font-bold truncate">${escapeHTML(p.name)}</p>
+                            <p class="text-[11px] ${isSelected ? 'text-slate-300' : 'text-slate-500'}">
+                              ${p.txCount} transaksi &bull; ${p.activeCount} aktif
+                            </p>
+                          </div>
+                        </div>
+                        <p class="text-xs font-extrabold shrink-0 ${isSelected ? 'text-white' : netColor}">${netStr}</p>
+                      </button>
+                    `;
+                  })
+                  .join('')}
+              </div>
+            </div>
+
+            <!-- Detail Orang Terpilih -->
+            <div class="lg:col-span-8 space-y-4">
+              <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-5 space-y-4">
+                <div class="flex flex-wrap items-center justify-between gap-3">
+                  <div>
+                    <h2 class="text-lg font-extrabold text-slate-900">${escapeHTML(activePerson.name)}</h2>
+                    <p class="text-xs text-slate-500">${activePerson.phone ? `WhatsApp: ${escapeHTML(activePerson.phone)}` : 'Ringkasan hutang-piutang dua arah'}</p>
+                  </div>
+                  <button
+                    type="button"
+                    data-add-for-person="${escapeHTML(activePerson.name)}"
+                    class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-900 text-white hover:bg-slate-800 transition"
+                  >
+                    + Transaksi dgn ${escapeHTML(activePerson.name.split(' ')[0])}
+                  </button>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                  <div class="p-3.5 rounded-xl bg-emerald-50/70 border border-emerald-100">
+                    <p class="text-[11px] font-semibold text-emerald-700">Total Piutang Aktif</p>
+                    <p class="text-base font-extrabold text-emerald-900 mt-0.5">${formatRupiah(activePerson.totalPiutangRemaining)}</p>
+                  </div>
+                  <div class="p-3.5 rounded-xl bg-rose-50/70 border border-rose-100">
+                    <p class="text-[11px] font-semibold text-rose-700">Total Hutang Aktif</p>
+                    <p class="text-base font-extrabold text-rose-900 mt-0.5">${formatRupiah(activePerson.totalHutangRemaining)}</p>
+                  </div>
+                  <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80">
+                    <p class="text-[11px] font-semibold text-slate-600">Selisih Bersih (Net)</p>
+                    <p class="text-base font-extrabold mt-0.5 ${
+                      activePerson.netBalance > 0
+                        ? 'text-emerald-700'
+                        : activePerson.netBalance < 0
+                        ? 'text-rose-600'
+                        : 'text-slate-800'
+                    }">
+                      ${activePerson.netBalance > 0 ? '+' : ''}${formatRupiah(activePerson.netBalance)}
+                    </p>
+                  </div>
+                </div>
+
+                <div class="p-3 rounded-xl border text-xs font-medium ${netColorClass}">
+                  ${escapeHTML(netSummaryText)}
+                </div>
+              </div>
+
+              <div class="space-y-3">
+                ${
+                  filteredPersonTx.length > 0
+                    ? filteredPersonTx.map((tx) => renderTransactionCard(tx)).join('')
+                    : renderEmptyState('Tidak ada transaksi sesuai filter', 'Ubah filter kategori/status untuk melihat transaksi lain milik kontak ini.', false)
+                }
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      /** Render Tab Per Kategori */
+      function renderCategoriesView(container) {
+        const categories = getCategorySummaries();
+        if (categories.length === 0) {
+          container.innerHTML = renderEmptyState(
+            'Belum ada transaksi per kategori',
+            'Ringkasan berdasarkan kategori (Pribadi, Bisnis, Keluarga, Teman, Darurat, Lainnya) akan tampil otomatis setelah Anda mencatat transaksi.',
+            true
+          );
+          return;
+        }
+
+        if (!state.selectedCategory || !categories.some((c) => c.category === state.selectedCategory)) {
+          state.selectedCategory = categories[0].category;
+        }
+
+        const activeCat = categories.find((c) => c.category === state.selectedCategory) || categories[0];
+        const filteredCatTx = getFilteredTransactions(activeCat.transactions, true);
+
+        container.innerHTML = `
+          <div class="space-y-5">
+            <!-- Kartu Ringkasan Setiap Kategori -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
+              ${categories
+                .map((c) => {
+                  const isSelected = c.category === activeCat.category;
+                  return `
+                    <button
+                      type="button"
+                      data-select-category="${escapeHTML(c.category)}"
+                      class="text-left p-4 rounded-2xl border transition ${
+                        isSelected
+                          ? 'bg-slate-900 text-white border-slate-900 shadow-md'
+                          : 'bg-white hover:bg-slate-50 text-slate-800 border-slate-200/80 shadow-sm'
+                      }"
+                    >
+                      <div class="flex items-center justify-between gap-2">
+                        <span class="text-sm font-extrabold">${escapeHTML(c.category)}</span>
+                        <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full ${
+                          isSelected ? 'bg-white/15 text-white' : 'bg-slate-100 text-slate-600'
+                        }">
+                          ${c.txCount} transaksi
+                        </span>
+                      </div>
+                      <div class="mt-3 grid grid-cols-2 gap-2 text-xs">
+                        <div>
+                          <p class="${isSelected ? 'text-slate-300' : 'text-slate-500'} text-[11px]">Piutang Aktif</p>
+                          <p class="font-bold ${isSelected ? 'text-emerald-300' : 'text-emerald-700'} mt-0.5">${formatRupiah(c.totalPiutangRemaining)}</p>
+                        </div>
+                        <div>
+                          <p class="${isSelected ? 'text-slate-300' : 'text-slate-500'} text-[11px]">Hutang Aktif</p>
+                          <p class="font-bold ${isSelected ? 'text-rose-300' : 'text-rose-600'} mt-0.5">${formatRupiah(c.totalHutangRemaining)}</p>
+                        </div>
+                      </div>
+                    </button>
+                  `;
+                })
+                .join('')}
+            </div>
+
+            <!-- Daftar Transaksi Kategori Terpilih -->
+            <div class="space-y-3">
+              <div class="flex items-center justify-between">
+                <h3 class="text-sm font-bold text-slate-800">
+                  Transaksi Kategori: <span class="text-emerald-700">${escapeHTML(activeCat.category)}</span> (${filteredCatTx.length})
+                </h3>
+              </div>
+              ${
+                filteredCatTx.length > 0
+                  ? `<div class="grid grid-cols-1 lg:grid-cols-2 gap-4 items-start">
+                      ${filteredCatTx.map((tx) => renderTransactionCard(tx)).join('')}
+                    </div>`
+                  : renderEmptyState('Tidak ada transaksi sesuai filter', 'Ubah filter pencarian atau status untuk melihat transaksi dalam kategori ini.', false)
+              }
+            </div>
+          </div>
+        `;
+      }
+
+      /** Render Kartu Transaksi Tunggal (dengan Expandable Riwayat Cicilan & Format dd/mm/yyyy) */
+      function renderTransactionCard(tx) {
+        const metrics = getTxMetrics(tx);
+        const status = getStatusBadge(tx, metrics);
+        const isKreditur = tx.role === 'kreditur';
+        const isExpanded = state.expandedHistoryIds.has(tx.id);
+        const payments = tx.payments || [];
+        const waUrl = buildWhatsAppUrl(tx);
+
+        const accentBorder = metrics.isPaidOff
+          ? 'border-slate-200/80'
+          : isKreditur
+          ? 'border-emerald-200/80'
+          : 'border-rose-200/80';
+
+        const roleBadge = isKreditur
+          ? '<span class="px-2.5 py-0.5 rounded-lg text-[11px] font-bold bg-emerald-100 text-emerald-800">Piutang (Kreditur)</span>'
+          : '<span class="px-2.5 py-0.5 rounded-lg text-[11px] font-bold bg-rose-100 text-rose-800">Hutang (Debitur)</span>';
+
+        const progressBarColor = metrics.isPaidOff
+          ? 'bg-emerald-500'
+          : isKreditur
+          ? 'bg-emerald-500'
+          : 'bg-rose-500';
+
+        const dueDateInfoHtml = metrics.hasDueDate
+          ? `<span>Jatuh tempo: <strong class="text-slate-700">${formatDateDMY(tx.dueDate)}</strong></span>`
+          : `<span class="text-slate-500 italic">Tanpa jatuh tempo</span>`;
+
+        return `
+          <article class="bg-white rounded-2xl border ${accentBorder} shadow-sm hover:shadow-md transition p-5 flex flex-col gap-4">
+            <!-- Header Kartu -->
+            <div class="space-y-2">
+              <div class="flex items-start justify-between gap-3">
+                <div class="min-w-0">
+                  <div class="flex flex-wrap items-center gap-2">
+                    <button
+                      type="button"
+                      data-jump-person="${escapeHTML(tx.person)}"
+                      title="Lihat ringkasan transaksi dengan ${escapeHTML(tx.person)}"
+                      class="text-base font-extrabold text-slate-900 hover:text-indigo-600 transition truncate"
+                    >
+                      ${escapeHTML(tx.person)}
+                    </button>
+                    ${roleBadge}
+                  </div>
+                  <div class="mt-1.5 flex flex-wrap items-center gap-2 text-xs text-slate-500">
+                    <span class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 font-medium">${escapeHTML(tx.category)}</span>
+                    <span>&bull;</span>
+                    ${dueDateInfoHtml}
+                  </div>
+                </div>
+                <span class="shrink-0 text-[11px] font-bold px-2.5 py-1 rounded-lg border ${status.className}">
+                  ${escapeHTML(status.label)}
+                </span>
+              </div>
+
+              ${
+                tx.note
+                  ? `<p class="text-xs text-slate-600 bg-slate-50 rounded-xl px-3 py-2 border border-slate-100">${escapeHTML(tx.note)}</p>`
+                  : ''
+              }
+            </div>
+
+            <!-- Progress & Nominal -->
+            <div class="space-y-2.5">
+              <div class="flex items-center justify-between text-xs">
+                <span class="font-semibold text-slate-500">Progres Pelunasan</span>
+                <span class="font-bold text-slate-800">${metrics.percent}%</span>
+              </div>
+              <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+                <div class="h-full rounded-full transition-all duration-500 ${progressBarColor}" style="width: ${metrics.percent}%"></div>
+              </div>
+
+              <div class="grid grid-cols-3 gap-2 pt-1">
+                <div class="bg-slate-50 rounded-xl p-2.5">
+                  <p class="text-[10px] font-semibold uppercase tracking-wide text-slate-400">Nominal Awal</p>
+                  <p class="text-xs sm:text-sm font-bold text-slate-700 mt-0.5 truncate">${formatRupiah(tx.amount)}</p>
+                </div>
+                <div class="bg-slate-50 rounded-xl p-2.5">
+                  <p class="text-[10px] font-semibold uppercase tracking-wide text-slate-400">Terbayar</p>
+                  <p class="text-xs sm:text-sm font-bold text-emerald-700 mt-0.5 truncate">${formatRupiah(metrics.paid)}</p>
+                </div>
+                <div class="rounded-xl p-2.5 ${
+                  metrics.isPaidOff ? 'bg-emerald-50' : isKreditur ? 'bg-emerald-50/70' : 'bg-rose-50/70'
+                }">
+                  <p class="text-[10px] font-semibold uppercase tracking-wide ${
+                    metrics.isPaidOff || isKreditur ? 'text-emerald-700' : 'text-rose-700'
+                  }">Sisa</p>
+                  <p class="text-xs sm:text-sm font-extrabold mt-0.5 truncate ${
+                    metrics.isPaidOff || isKreditur ? 'text-emerald-800' : 'text-rose-700'
+                  }">${formatRupiah(metrics.remaining)}</p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Baris Aksi -->
+            <div class="pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2">
+              <div class="flex flex-wrap items-center gap-1.5">
+                <!-- Expandable Riwayat Cicilan -->
+                <button
+                  type="button"
+                  data-action="toggle-history"
+                  data-id="${tx.id}"
+                  class="px-3 py-2 rounded-xl text-xs font-semibold transition inline-flex items-center gap-1.5 ${
+                    isExpanded ? 'bg-slate-900 text-white' : 'text-slate-600 bg-slate-100 hover:bg-slate-200/80'
+                  }"
+                >
+                  <svg class="w-3.5 h-3.5 transition-transform ${isExpanded ? 'rotate-180' : ''}" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5"/>
+                  </svg>
+                  <span>Riwayat (${payments.length})</span>
+                </button>
+
+                ${
+                  !metrics.isPaidOff
+                    ? `
+                  <button
+                    type="button"
+                    data-action="copy-reminder"
+                    data-id="${tx.id}"
+                    title="Salin pesan pengingat"
+                    class="p-2 rounded-xl text-slate-600 bg-slate-100 hover:bg-slate-200/80 transition"
+                  >
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 17.25v3.375c0 .621-.504 1.125-1.125 1.125h-9.75a1.125 1.125 0 01-1.125-1.125V7.875c0-.621.504-1.125 1.125-1.125H6.75a9.06 9.06 0 011.5.124m7.5 10.376h3.375c.621 0 1.125-.504 1.125-1.125V11.25c0-4.46-3.243-8.161-7.5-8.876a9.06 9.06 0 00-1.5-.124H9.375c-.621 0-1.125.504-1.125 1.125v3.5m7.5 10.375H9.375a1.125 1.125 0 01-1.125-1.125v-9.25m12 6.625v-1.875a3.375 3.375 0 00-3.375-3.375h-1.5a1.125 1.125 0 01-1.125-1.125v-1.5a3.375 3.375 0 00-3.375-3.375H9.75"/>
+                    </svg>
+                  </button>
+                  <a
+                    href="${waUrl}"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    title="Kirim pengingat via WhatsApp"
+                    class="p-2 rounded-xl text-emerald-700 bg-emerald-50 hover:bg-emerald-100 transition"
+                  >
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M8.625 9.75a.375.375 0 11-.75 0 .375.375 0 01.75 0zm0 0H8.25m4.125 0a.375.375 0 11-.75 0 .375.375 0 01.75 0zm0 0H12m4.125 0a.375.375 0 11-.75 0 .375.375 0 01.75 0zm0 0h-.375m-13.5 3.01c0 1.6 1.123 2.994 2.707 3.227 1.087.16 2.185.283 3.293.369V21l4.184-4.183a1.14 1.14 0 01.778-.332 48.294 48.294 0 005.83-.498c1.585-.233 2.708-1.626 2.708-3.228V6.741c0-1.602-1.123-2.995-2.707-3.228A48.394 48.394 0 0012 3c-2.392 0-4.744.175-7.043.513C3.373 3.746 2.25 5.14 2.25 6.741v6.018z"/>
+                    </svg>
+                  </a>
+                `
+                    : ''
+                }
+
+                <!-- Edit Transaksi -->
+                <button
+                  type="button"
+                  data-action="edit"
+                  data-id="${tx.id}"
+                  title="Edit transaksi"
+                  class="p-2 rounded-xl text-slate-500 hover:text-slate-800 hover:bg-slate-100 transition"
+                >
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931zm0 0L19.5 7.125"/>
+                  </svg>
+                </button>
+
+                <!-- Hapus Transaksi -->
+                <button
+                  type="button"
+                  data-action="delete"
+                  data-id="${tx.id}"
+                  title="Hapus transaksi"
+                  class="p-2 rounded-xl text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition"
+                >
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0"/>
+                  </svg>
+                </button>
+              </div>
+
+              ${
+                metrics.isPaidOff
+                  ? `<span class="inline-flex items-center gap-1.5 text-xs font-bold text-emerald-700 bg-emerald-50 px-3.5 py-2 rounded-xl">
+                      <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5"/>
+                      </svg>
+                      LUNAS
+                    </span>`
+                  : `<button
+                      type="button"
+                      data-action="pay"
+                      data-id="${tx.id}"
+                      class="px-4 py-2 rounded-xl text-xs font-bold text-white shadow-sm transition active:scale-[0.98] ${
+                        isKreditur ? 'bg-emerald-600 hover:bg-emerald-700' : 'bg-rose-600 hover:bg-rose-700'
+                      }"
+                    >
+                      Catat Bayar
+                    </button>`
+              }
+            </div>
+
+            <!-- Panel Riwayat Cicilan (Expandable) -->
+            ${
+              isExpanded
+                ? `
+              <div class="pt-3 border-t border-slate-100 space-y-2 animate-fade-up">
+                <div class="flex items-center justify-between text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                  <span>Riwayat Pembayaran / Cicilan</span>
+                  <span>Dicatat ${formatDateDMY(tx.date)}</span>
+                </div>
+                ${
+                  payments.length === 0
+                    ? `<p class="text-xs text-slate-500 bg-slate-50 rounded-xl p-3 text-center">Belum ada riwayat pembayaran untuk transaksi ini.</p>`
+                    : payments
+                        .slice()
+                        .reverse()
+                        .map(
+                          (p) => `
+                        <div class="flex items-center justify-between gap-3 bg-slate-50 border border-slate-200/70 rounded-xl px-3.5 py-2.5">
+                          <div class="min-w-0">
+                            <p class="text-xs font-bold text-slate-900">${formatRupiah(p.amount)}</p>
+                            <p class="text-[11px] text-slate-500 truncate">${escapeHTML(p.note || 'Pembayaran / Cicilan')}</p>
+                          </div>
+                          <span class="text-[11px] font-semibold text-slate-500 bg-white px-2 py-0.5 rounded-lg border border-slate-200 shrink-0">
+                            ${formatDateDMY(p.date)}
+                          </span>
+                        </div>
+                      `
+                        )
+                        .join('')
+                }
+              </div>
+            `
+                : ''
+            }
+          </article>
+        `;
+      }
+
+      /** Render Empty State yang bersih dengan CTA '+ Catat Transaksi Pertama' & Restore JSON */
+      function renderEmptyState(title, subtitle, showPrimaryCta = false) {
+        return `
+          <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm px-6 py-12 text-center animate-fade-up">
+            <div class="w-14 h-14 rounded-2xl bg-slate-100 text-slate-400 mx-auto flex items-center justify-center mb-4">
+              <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 00-3.375-3.375h-1.5A1.125 1.125 0 0113.5 7.125v-1.5a3.375 3.375 0 00-3.375-3.375H8.25m0 12.75h7.5m-7.5 3H12M10.5 2.25H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 00-9-9z"/>
+              </svg>
+            </div>
+            <h3 class="text-base font-bold text-slate-900">${escapeHTML(title)}</h3>
+            <p class="mt-1.5 text-sm text-slate-500 max-w-md mx-auto leading-relaxed">${escapeHTML(subtitle)}</p>
+            ${
+              showPrimaryCta
+                ? `
+              <div class="mt-6 flex flex-wrap items-center justify-center gap-2.5">
+                <button
+                  type="button"
+                  data-open-first-tx="true"
+                  class="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 active:scale-[0.98] text-white text-sm font-semibold shadow-sm transition"
+                >
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/>
+                  </svg>
+                  <span>+ Catat Transaksi Pertama</span>
+                </button>
+                <button
+                  type="button"
+                  data-open-restore-json="true"
+                  class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200/80 text-sm font-semibold transition"
+                >
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5"/>
+                  </svg>
+                  <span>Restore dari Backup JSON</span>
+                </button>
+              </div>
+            `
+                : ''
+            }
+          </div>
+        `;
+      }
+
+      // ===================================================================
+      // 6. MODAL HANDLERS & ATURAN OPSIONAL KATEGORI "PRIBADI"
+      // ===================================================================
+
+      function openModal(modalId) {
+        const el = document.getElementById(modalId);
+        if (el) el.classList.remove('hidden');
+      }
+
+      function closeModal(modalId) {
+        const el = document.getElementById(modalId);
+        if (el) el.classList.add('hidden');
+      }
+
+      /** Atur Tanggal Jatuh Tempo menjadi opsional secara otomatis untuk kategori "Pribadi" */
+      function updateDueDateRequirement() {
+        const category = document.getElementById('txCategory').value;
+        const dueDateInput = document.getElementById('txDueDate');
+        const requiredStar = document.getElementById('txDueDateRequiredStar');
+        const optionalBadge = document.getElementById('txDueDateOptionalBadge');
+
+        if (category === 'Pribadi') {
+          dueDateInput.required = false;
+          dueDateInput.placeholder = 'dd/mm/yyyy (Opsional)';
+          requiredStar.classList.add('hidden');
+          optionalBadge.classList.remove('hidden');
+        } else {
+          dueDateInput.required = true;
+          dueDateInput.placeholder = 'dd/mm/yyyy';
+          requiredStar.classList.remove('hidden');
+          optionalBadge.classList.add('hidden');
+        }
+      }
+
+      /** Buka modal tambah transaksi dengan seluruh field kosong secara default */
+      function openAddTransactionModal(prefillPerson = '') {
+        const form = document.getElementById('txForm');
+        form.reset();
+
+        document.getElementById('txEditId').value = '';
+        document.getElementById('txModalTitle').textContent = 'Catat Transaksi Baru';
+        document.getElementById('txModalSubtitle').textContent = 'Masukkan rincian piutang atau hutang Anda';
+        document.getElementById('txSubmitBtn').textContent = 'Simpan Transaksi';
+
+        const krediturRadio = document.querySelector('input[name="role"][value="kreditur"]');
+        if (krediturRadio) krediturRadio.checked = true;
+
+        document.getElementById('txPerson').value = prefillPerson || '';
+        document.getElementById('txPhone').value = '';
+        document.getElementById('txAmount').value = '';
+        document.getElementById('txCategory').value = '';
+        document.getElementById('txDate').value = '';
+        document.getElementById('txDatePicker').value = '';
+        document.getElementById('txDueDate').value = '';
+        document.getElementById('txDueDatePicker').value = '';
+        document.getElementById('txNote').value = '';
+        document.getElementById('txFormError').classList.add('hidden');
+
+        updateDueDateRequirement();
+        openModal('txModal');
+      }
+
+      /** Buka modal edit transaksi dengan data transaksi yang dipilih */
+      function openEditTransactionModal(txId) {
+        const tx = state.transactions.find((t) => t.id === txId);
+        if (!tx) return;
+
+        document.getElementById('txEditId').value = tx.id;
+        document.getElementById('txModalTitle').textContent = 'Edit Transaksi';
+        document.getElementById('txModalSubtitle').textContent = `Perbarui rincian transaksi dengan ${tx.person}`;
+        document.getElementById('txSubmitBtn').textContent = 'Simpan Perubahan';
+
+        const roleRadio = document.querySelector(`input[name="role"][value="${tx.role}"]`);
+        if (roleRadio) roleRadio.checked = true;
+
+        document.getElementById('txPerson').value = tx.person || '';
+        document.getElementById('txPhone').value = tx.phone || '';
+        document.getElementById('txAmount').value = tx.amount
+          ? String(tx.amount).replace(/\B(?=(\d{3})+(?!\d))/g, '.')
+          : '';
+        document.getElementById('txCategory').value = tx.category || '';
+
+        const dateISO = normalizeStoredDateToISO(tx.date) || '';
+        const dueDateISO = tx.dueDate ? normalizeStoredDateToISO(tx.dueDate) || '' : '';
+
+        document.getElementById('txDate').value = dateISO ? formatDateDMY(dateISO) : '';
+        document.getElementById('txDatePicker').value = dateISO;
+        document.getElementById('txDueDate').value = dueDateISO ? formatDateDMY(dueDateISO) : '';
+        document.getElementById('txDueDatePicker').value = dueDateISO;
+        document.getElementById('txNote').value = tx.note || '';
+        document.getElementById('txFormError').classList.add('hidden');
+
+        updateDueDateRequirement();
+        openModal('txModal');
+      }
+
+      /** Buka modal catat pembayaran / cicilan */
+      function openPayModal(txId) {
+        const tx = state.transactions.find((t) => t.id === txId);
+        if (!tx) return;
+
+        const { remaining } = getTxMetrics(tx);
+        document.getElementById('payForm').reset();
+        document.getElementById('payTxId').value = tx.id;
+        document.getElementById('payModalSubtitle').textContent = `${tx.person} • ${tx.category}`;
+        document.getElementById('payRemainingDisplay').textContent = formatRupiah(remaining);
+
+        const roleBadge = document.getElementById('payRoleBadge');
+        if (tx.role === 'kreditur') {
+          roleBadge.textContent = 'Piutang (Kreditur)';
+          roleBadge.className = 'text-xs font-bold px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-800';
+        } else {
+          roleBadge.textContent = 'Hutang (Debitur)';
+          roleBadge.className = 'text-xs font-bold px-2.5 py-1 rounded-lg bg-rose-100 text-rose-800';
+        }
+
+        document.getElementById('payAmount').value = '';
+        document.getElementById('payDate').value = '';
+        document.getElementById('payDatePicker').value = '';
+        document.getElementById('payNote').value = '';
+        document.getElementById('payErrorMsg').classList.add('hidden');
+
+        openModal('payModal');
+      }
+
+      // ===================================================================
+      // 7. BACKUP & RESTORE JSON SERTA EKSPOR CSV
+      // ===================================================================
+
+      /** Ekspor seluruh data transaksi ke file JSON dengan metadata lengkap */
+      function backupToJSON() {
+        try {
+          if (state.transactions.length === 0) {
+            showToast('Belum ada data transaksi untuk dibackup.', 'info');
+            return;
+          }
+
+          const now = new Date();
+          const exportedDateFormatted = formatDateDMY(getTodayISO());
+          const fileDateStr = exportedDateFormatted.replace(/\//g, '-');
+
+          const payload = {
+            app: 'CatatLunas',
+            version: 1,
+            exportedAt: now.toISOString(),
+            exportedDateFormatted,
+            totalTransactions: state.transactions.length,
+            transactions: state.transactions,
+          };
+
+          const jsonStr = JSON.stringify(payload, null, 2);
+          const blob = new Blob([jsonStr], { type: 'application/json;charset=utf-8;' });
+          const url = URL.createObjectURL(blob);
+          const link = document.createElement('a');
+          link.href = url;
+          link.download = `catatlunas-backup-${fileDateStr}.json`;
+          document.body.appendChild(link);
+          link.click();
+          document.body.removeChild(link);
+          URL.revokeObjectURL(url);
+
+          showToast(`Backup JSON berhasil diunduh (${state.transactions.length} transaksi)!`, 'success');
+        } catch (err) {
+          showToast('Gagal membuat file backup JSON.', 'error');
+        }
+      }
+
+      /** Normalisasi string tanggal (YYYY-MM-DD atau dd/mm/yyyy) menjadi ISO YYYY-MM-DD */
+      function normalizeStoredDateToISO(dateStr) {
+        if (!dateStr || typeof dateStr !== 'string') return null;
+        const trimmed = dateStr.trim();
+        const isoMatch = trimmed.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+        if (isoMatch) {
+          const check = parseDateDMY(`${isoMatch[3]}/${isoMatch[2]}/${isoMatch[1]}`);
+          return check ? check.iso : null;
+        }
+        const dmyParsed = parseDateDMY(trimmed);
+        return dmyParsed ? dmyParsed.iso : null;
+      }
+
+      /** Validasi ketat struktur & isi file backup JSON CatatLunas */
+      function validateAndParseBackupJSON(rawText) {
+        let parsed;
+        try {
+          parsed = JSON.parse(rawText);
+        } catch (err) {
+          return {
+            ok: false,
+            error: 'File JSON rusak atau tidak dapat dibaca. Pastikan Anda memilih file backup yang valid.',
+          };
+        }
+
+        if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+          return { ok: false, error: 'Format file bukan backup CatatLunas yang valid.' };
+        }
+
+        if (parsed.app !== 'CatatLunas' || !Array.isArray(parsed.transactions)) {
+          return {
+            ok: false,
+            error: 'File ini bukan format backup resmi CatatLunas (metadata tidak sesuai).',
+          };
+        }
+
+        const allowedCategories = new Set(['Pribadi', 'Bisnis', 'Keluarga', 'Teman', 'Darurat', 'Lainnya']);
+        const sanitized = [];
+
+        for (let i = 0; i < parsed.transactions.length; i++) {
+          const item = parsed.transactions[i];
+          if (!item || typeof item !== 'object') {
+            return { ok: false, error: `Data transaksi ke-${i + 1} rusak atau tidak valid.` };
+          }
+
+          const id = typeof item.id === 'string' && item.id.trim() ? item.id.trim() : '';
+          const role = item.role === 'kreditur' || item.role === 'debitur' ? item.role : '';
+          const person = typeof item.person === 'string' && item.person.trim() ? item.person.trim() : '';
+          const amount = Number(item.amount);
+          const category = allowedCategories.has(item.category) ? item.category : 'Lainnya';
+          const dateISO = normalizeStoredDateToISO(item.date);
+
+          if (!id || !role || !person || !Number.isFinite(amount) || amount <= 0 || !dateISO) {
+            return {
+              ok: false,
+              error: `Struktur data transaksi ke-${i + 1} tidak lengkap atau tidak valid.`,
+            };
+          }
+
+          let dueDateISO = '';
+          if (item.dueDate) {
+            const normalizedDue = normalizeStoredDateToISO(item.dueDate);
+            if (!normalizedDue) {
+              return {
+                ok: false,
+                error: `Tanggal jatuh tempo pada transaksi "${person}" tidak valid.`,
+              };
+            }
+            dueDateISO = normalizedDue;
+          }
+
+          const rawPayments = Array.isArray(item.payments) ? item.payments : [];
+          const cleanPayments = [];
+          for (let j = 0; j < rawPayments.length; j++) {
+            const p = rawPayments[j];
+            if (!p || typeof p !== 'object') {
+              return { ok: false, error: `Riwayat cicilan pada transaksi "${person}" tidak valid.` };
+            }
+            const pAmount = Number(p.amount);
+            const pDateISO = normalizeStoredDateToISO(p.date);
+            if (!Number.isFinite(pAmount) || pAmount <= 0 || !pDateISO) {
+              return { ok: false, error: `Nominal atau tanggal cicilan pada transaksi "${person}" tidak valid.` };
+            }
+            cleanPayments.push({
+              id: typeof p.id === 'string' && p.id.trim() ? p.id.trim() : `pay-${Date.now()}-${j}`,
+              amount: Math.round(pAmount),
+              date: pDateISO,
+              note: typeof p.note === 'string' ? p.note.trim() : 'Cicilan',
+            });
+          }
+
+          sanitized.push({
+            id,
+            role,
+            person,
+            phone: typeof item.phone === 'string' ? item.phone.trim() : '',
+            amount: Math.round(amount),
+            category,
+            date: dateISO,
+            dueDate: dueDateISO,
+            note: typeof item.note === 'string' ? item.note.trim() : '',
+            payments: cleanPayments,
+          });
+        }
+
+        let exportedDateDisplay = '-';
+        if (typeof parsed.exportedDateFormatted === 'string' && parseDateDMY(parsed.exportedDateFormatted)) {
+          exportedDateDisplay = parsed.exportedDateFormatted;
+        } else if (typeof parsed.exportedAt === 'string') {
+          const dt = new Date(parsed.exportedAt);
+          if (!isNaN(dt.getTime())) {
+            const dd = String(dt.getDate()).padStart(2, '0');
+            const mm = String(dt.getMonth() + 1).padStart(2, '0');
+            const yyyy = dt.getFullYear();
+            exportedDateDisplay = `${dd}/${mm}/${yyyy}`;
+          }
+        }
+
+        return {
+          ok: true,
+          exportedDateDisplay,
+          transactions: sanitized,
+        };
+      }
+
+      /** Tangani pemilihan file JSON dan buka Modal Konfirmasi Restore */
+      function handleRestoreFileSelect(event) {
+        const file = event.target.files && event.target.files[0];
+        event.target.value = ''; // Reset input agar file yang sama bisa dipilih ulang
+        if (!file) return;
+
+        const reader = new FileReader();
+        reader.onload = () => {
+          const result = validateAndParseBackupJSON(String(reader.result || ''));
+          if (!result.ok) {
+            showToast(result.error, 'error');
+            return;
+          }
+          if (result.transactions.length === 0) {
+            showToast('File backup tidak memiliki data transaksi.', 'info');
+            return;
+          }
+
+          const krediturCount = result.transactions.filter((t) => t.role === 'kreditur').length;
+          const debiturCount = result.transactions.filter((t) => t.role === 'debitur').length;
+
+          pendingRestoreData = {
+            fileName: file.name,
+            exportedDateDisplay: result.exportedDateDisplay,
+            transactions: result.transactions,
+          };
+
+          document.getElementById('restoreFileName').textContent = file.name;
+          document.getElementById('restoreExportDate').textContent = result.exportedDateDisplay;
+          document.getElementById('restoreTotalCount').textContent = result.transactions.length;
+          document.getElementById('restoreKrediturCount').textContent = krediturCount;
+          document.getElementById('restoreDebiturCount').textContent = debiturCount;
+
+          const mergeRadio = document.querySelector('input[name="restoreMode"][value="merge"]');
+          if (mergeRadio) mergeRadio.checked = true;
+
+          openModal('restoreModal');
+        };
+        reader.onerror = () => {
+          showToast('Gagal membaca file dari perangkat Anda.', 'error');
+        };
+        reader.readAsText(file);
+      }
+
+      /** Eksekusi pemulihan data sesuai mode Merge atau Replace */
+      function executeRestore() {
+        if (!pendingRestoreData) return;
+
+        const modeInput = document.querySelector('input[name="restoreMode"]:checked');
+        const mode = modeInput ? modeInput.value : 'merge';
+        const incoming = pendingRestoreData.transactions;
+
+        if (mode === 'replace') {
+          state.transactions = incoming;
+          state.selectedPerson = null;
+          state.selectedCategory = null;
+          state.expandedHistoryIds.clear();
+          state.bannerDismissed = false;
+          saveToStorage();
+          closeModal('restoreModal');
+          pendingRestoreData = null;
+          renderAll();
+          showToast(`Berhasil memulihkan ${incoming.length} transaksi (Timpa Semua Data).`, 'success');
+          return;
+        }
+
+        // Mode Merge: lewati transaksi dengan ID yang sudah ada
+        const existingIds = new Set(state.transactions.map((t) => t.id));
+        const newItems = incoming.filter((t) => !existingIds.has(t.id));
+        const skippedCount = incoming.length - newItems.length;
+
+        state.transactions = [...newItems, ...state.transactions];
+        state.bannerDismissed = false;
+        saveToStorage();
+        closeModal('restoreModal');
+        pendingRestoreData = null;
+        renderAll();
+
+        if (newItems.length === 0) {
+          showToast(`Tidak ada transaksi baru ditambahkan (${skippedCount} data sudah ada).`, 'info');
+        } else if (skippedCount > 0) {
+          showToast(`${newItems.length} transaksi berhasil digabungkan (${skippedCount} duplikat dilewati).`, 'success');
+        } else {
+          showToast(`${newItems.length} transaksi berhasil digabungkan!`, 'success');
+        }
+      }
+
+      function exportToCSV() {
+        try {
+          if (state.transactions.length === 0) {
+            showToast('Belum ada data transaksi untuk diekspor.', 'info');
+            return;
+          }
+
+          const headers = [
+            'ID',
+            'Peran',
+            'Nama Pihak',
+            'No WhatsApp',
+            'Kategori',
+            'Nominal Awal (Rp)',
+            'Total Terbayar (Rp)',
+            'Sisa (Rp)',
+            'Status',
+            'Tanggal Transaksi (dd/mm/yyyy)',
+            'Jatuh Tempo (dd/mm/yyyy)',
+            'Catatan',
+          ];
+
+          const rows = state.transactions.map((tx) => {
+            const metrics = getTxMetrics(tx);
+            const status = getStatusBadge(tx, metrics);
+            return [
+              tx.id,
+              tx.role === 'kreditur' ? 'Piutang (Kreditur)' : 'Hutang (Debitur)',
+              tx.person,
+              tx.phone || '',
+              tx.category,
+              tx.amount,
+              metrics.paid,
+              metrics.remaining,
+              status.label,
+              formatDateDMY(tx.date),
+              metrics.hasDueDate ? formatDateDMY(tx.dueDate) : '-',
+              tx.note || '',
+            ]
+              .map((val) => `"${String(val).replace(/"/g, '""')}"`)
+              .join(',');
+          });
+
+          const todayFileStr = formatDateDMY(getTodayISO()).replace(/\//g, '-');
+          const csvContent = '\uFEFF' + [headers.join(','), ...rows].join('\n');
+          const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+          const url = URL.createObjectURL(blob);
+          const link = document.createElement('a');
+          link.href = url;
+          link.download = `CatatLunas_${todayFileStr}.csv`;
+          document.body.appendChild(link);
+          link.click();
+          document.body.removeChild(link);
+          URL.revokeObjectURL(url);
+          showToast('File CSV berhasil diunduh!', 'success');
+        } catch (err) {
+          showToast('Gagal mengekspor data ke CSV.', 'error');
+        }
+      }
+
+      // ===================================================================
+      // 8. EVENT LISTENERS
+      // ===================================================================
+
+      function initEventListeners() {
+        // Format otomatis Rupiah & tanggal hybrid dd/mm/yyyy
+        bindCurrencyFormatter(document.getElementById('txAmount'));
+        bindCurrencyFormatter(document.getElementById('payAmount'));
+        bindHybridDateInput('txDate', 'txDatePicker');
+        bindHybridDateInput('txDueDate', 'txDueDatePicker');
+        bindHybridDateInput('payDate', 'payDatePicker');
+
+        // Perubahan kategori otomatis mengatur wajib/opsional Tanggal Jatuh Tempo
+        document.getElementById('txCategory').addEventListener('change', updateDueDateRequirement);
+
+        // Dropdown toggles
+        const dataMenuBtn = document.getElementById('dataMenuBtn');
+        const dataMenuDropdown = document.getElementById('dataMenuDropdown');
+        const notifBellBtn = document.getElementById('notifBellBtn');
+        const notifDropdown = document.getElementById('notifDropdown');
+
+        dataMenuBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          notifDropdown.classList.add('hidden');
+          dataMenuDropdown.classList.toggle('hidden');
+        });
+
+        notifBellBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          dataMenuDropdown.classList.add('hidden');
+          notifDropdown.classList.toggle('hidden');
+        });
+
+        document.getElementById('closeNotifDropdownBtn').addEventListener('click', () => {
+          notifDropdown.classList.add('hidden');
+        });
+
+        document.getElementById('statReminderCard').addEventListener('click', (e) => {
+          e.stopPropagation();
+          dataMenuDropdown.classList.add('hidden');
+          notifDropdown.classList.remove('hidden');
+        });
+
+        notifDropdown.addEventListener('click', (e) => e.stopPropagation());
+
+        document.addEventListener('click', () => {
+          dataMenuDropdown.classList.add('hidden');
+          notifDropdown.classList.add('hidden');
+        });
+
+        // Header actions
+        document.getElementById('openAddModalBtn').addEventListener('click', () => openAddTransactionModal());
+        document.getElementById('backupJsonBtn').addEventListener('click', () => {
+          dataMenuDropdown.classList.add('hidden');
+          backupToJSON();
+        });
+        document.getElementById('restoreJsonBtn').addEventListener('click', () => {
+          dataMenuDropdown.classList.add('hidden');
+          document.getElementById('restoreJsonInput').click();
+        });
+        document.getElementById('restoreJsonInput').addEventListener('change', handleRestoreFileSelect);
+        document.getElementById('confirmRestoreBtn').addEventListener('click', executeRestore);
+        document.getElementById('exportCsvBtn').addEventListener('click', () => {
+          dataMenuDropdown.classList.add('hidden');
+          exportToCSV();
+        });
+
+        // Hapus Semua Data (dengan konfirmasi)
+        document.getElementById('clearAllBtn').addEventListener('click', () => {
+          dataMenuDropdown.classList.add('hidden');
+          if (state.transactions.length === 0) {
+            showToast('Tidak ada data untuk dihapus.', 'info');
+            return;
+          }
+          showConfirm(
+            'Hapus Semua Data?',
+            'Seluruh catatan hutang, piutang, dan riwayat pembayaran akan dihapus permanen dari browser ini.',
+            'Ya, Hapus Semua',
+            () => {
+              state.transactions = [];
+              state.selectedPerson = null;
+              state.selectedCategory = null;
+              state.expandedHistoryIds.clear();
+              saveToStorage();
+              renderAll();
+              showToast('Semua data berhasil dihapus.', 'info');
+            }
+          );
+        });
+
+        // Overdue banner buttons
+        document.getElementById('bannerCloseBtn').addEventListener('click', () => {
+          state.bannerDismissed = true;
+          renderOverdueBanner();
+        });
+        document.getElementById('bannerFilterOverdueBtn').addEventListener('click', () => {
+          state.activeTab = 'all';
+          state.statusFilter = 'Terlambat';
+          document.getElementById('statusFilter').value = 'Terlambat';
+          renderTabs();
+          renderContentArea();
+        });
+
+        // Main Tabs
+        document.querySelectorAll('.main-tab').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            state.activeTab = btn.dataset.tab;
+            renderTabs();
+            renderContentArea();
+          });
+        });
+
+        // Filters
+        document.getElementById('searchInput').addEventListener('input', (e) => {
+          state.searchQuery = e.target.value;
+          renderContentArea();
+        });
+        document.getElementById('categoryFilter').addEventListener('change', (e) => {
+          state.categoryFilter = e.target.value;
+          renderContentArea();
+        });
+        document.getElementById('statusFilter').addEventListener('change', (e) => {
+          state.statusFilter = e.target.value;
+          renderContentArea();
+        });
+
+        // Close Modal Buttons & Backdrop
+        document.querySelectorAll('[data-close-modal]').forEach((btn) => {
+          btn.addEventListener('click', () => closeModal(btn.dataset.closeModal));
+        });
+        ['txModal', 'payModal', 'confirmModal', 'restoreModal'].forEach((modalId) => {
+          const modalEl = document.getElementById(modalId);
+          modalEl.addEventListener('click', (e) => {
+            if (e.target === modalEl) closeModal(modalId);
+          });
+        });
+
+        // Confirm Modal
+        document.getElementById('confirmCancelBtn').addEventListener('click', () => closeModal('confirmModal'));
+        document.getElementById('confirmOkBtn').addEventListener('click', () => {
+          closeModal('confirmModal');
+          if (typeof confirmCallback === 'function') {
+            confirmCallback();
+            confirmCallback = null;
+          }
+        });
+
+        // ESC key
+        document.addEventListener('keydown', (e) => {
+          if (e.key === 'Escape') {
+            ['txModal', 'payModal', 'confirmModal', 'restoreModal'].forEach(closeModal);
+            notifDropdown.classList.add('hidden');
+            dataMenuDropdown.classList.add('hidden');
+          }
+        });
+
+        // Submit Tambah / Edit Transaksi (Validasi dd/mm/yyyy & Aturan Kategori Pribadi)
+        document.getElementById('txForm').addEventListener('submit', (e) => {
+          e.preventDefault();
+          const editId = document.getElementById('txEditId').value;
+          const role = document.querySelector('input[name="role"]:checked').value;
+          const person = document.getElementById('txPerson').value.trim();
+          const phone = document.getElementById('txPhone').value.trim();
+          const amount = parseRupiahInput(document.getElementById('txAmount').value);
+          const category = document.getElementById('txCategory').value;
+          const dateRaw = document.getElementById('txDate').value.trim();
+          const dueDateRaw = document.getElementById('txDueDate').value.trim();
+          const note = document.getElementById('txNote').value.trim();
+          const errEl = document.getElementById('txFormError');
+
+          const showFormErr = (msg) => {
+            errEl.textContent = msg;
+            errEl.classList.remove('hidden');
+          };
+
+          if (!person) {
+            showFormErr('Mohon isi nama pihak / orang.');
+            return;
+          }
+          if (amount <= 0) {
+            showFormErr('Nominal harus lebih besar dari Rp 0.');
+            return;
+          }
+          if (!category) {
+            showFormErr('Mohon pilih kategori transaksi.');
+            return;
+          }
+
+          // Validasi Tanggal Transaksi (wajib & valid dd/mm/yyyy)
+          const parsedDate = parseDateDMY(dateRaw);
+          if (!parsedDate) {
+            showFormErr('Tanggal Transaksi tidak valid. Gunakan format dd/mm/yyyy (contoh: 29/11/2026).');
+            return;
+          }
+
+          // Validasi Tanggal Jatuh Tempo (opsional khusus kategori Pribadi)
+          const isDueDateOptional = category === 'Pribadi';
+          let dueDateISO = '';
+          if (dueDateRaw) {
+            const parsedDue = parseDateDMY(dueDateRaw);
+            if (!parsedDue) {
+              showFormErr('Tanggal Jatuh Tempo tidak valid. Gunakan format dd/mm/yyyy (contoh: 29/11/2026).');
+              return;
+            }
+            dueDateISO = parsedDue.iso;
+          } else if (!isDueDateOptional) {
+            showFormErr('Tanggal Jatuh Tempo wajib diisi untuk kategori selain Pribadi.');
+            return;
+          }
+
+          errEl.classList.add('hidden');
+
+          if (editId) {
+            const existing = state.transactions.find((t) => t.id === editId);
+            if (!existing) return;
+            const { paid } = getTxMetrics(existing);
+            if (amount < paid) {
+              showFormErr(`Nominal baru tidak boleh lebih kecil dari total yang sudah dibayar (${formatRupiah(paid)}).`);
+              return;
+            }
+            existing.role = role;
+            existing.person = person;
+            existing.phone = phone;
+            existing.amount = amount;
+            existing.category = category;
+            existing.date = parsedDate.iso;
+            existing.dueDate = dueDateISO;
+            existing.note = note;
+
+            saveToStorage();
+            closeModal('txModal');
+            renderAll();
+            showToast(`Transaksi dengan ${person} berhasil diperbarui!`, 'success');
+          } else {
+            const newTx = {
+              id: 'tx-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+              role,
+              person,
+              phone,
+              amount,
+              category,
+              date: parsedDate.iso,
+              dueDate: dueDateISO,
+              note,
+              payments: [],
+            };
+            state.transactions.unshift(newTx);
+            state.selectedPerson = person;
+            state.selectedCategory = category;
+            state.bannerDismissed = false;
+            saveToStorage();
+            closeModal('txModal');
+            renderAll();
+            showToast(
+              `${role === 'kreditur' ? 'Piutang' : 'Hutang'} ${formatRupiah(amount)} (${person}) berhasil dicatat!`,
+              'success'
+            );
+          }
+        });
+
+        // Quick Percentage Buttons di Modal Pembayaran
+        document.querySelectorAll('.quick-pay-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const txId = document.getElementById('payTxId').value;
+            const tx = state.transactions.find((t) => t.id === txId);
+            if (!tx) return;
+            const { remaining } = getTxMetrics(tx);
+            const pct = parseFloat(btn.dataset.quickPct);
+            const calc = pct === 1 ? remaining : Math.round(remaining * pct);
+            document.getElementById('payAmount').value = calc
+              .toString()
+              .replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+            document.getElementById('payErrorMsg').classList.add('hidden');
+          });
+        });
+
+        // Submit Pembayaran / Cicilan (Real-Time Deduction & Validasi dd/mm/yyyy)
+        document.getElementById('payForm').addEventListener('submit', (e) => {
+          e.preventDefault();
+          const txId = document.getElementById('payTxId').value;
+          const tx = state.transactions.find((t) => t.id === txId);
+          if (!tx) return;
+
+          const { remaining } = getTxMetrics(tx);
+          const payAmount = parseRupiahInput(document.getElementById('payAmount').value);
+          const payDateRaw = document.getElementById('payDate').value.trim();
+          const payNote = document.getElementById('payNote').value.trim();
+          const errEl = document.getElementById('payErrorMsg');
+
+          const showPayErr = (msg) => {
+            errEl.textContent = msg;
+            errEl.classList.remove('hidden');
+          };
+
+          if (payAmount <= 0) {
+            showPayErr('Nominal pembayaran harus lebih dari Rp 0.');
+            return;
+          }
+          if (payAmount > remaining) {
+            showPayErr(`Nominal melebihi sisa tagihan (${formatRupiah(remaining)}).`);
+            return;
+          }
+
+          const parsedPayDate = parseDateDMY(payDateRaw);
+          if (!parsedPayDate) {
+            showPayErr('Tanggal pembayaran tidak valid. Gunakan format dd/mm/yyyy (contoh: 29/11/2026).');
+            return;
+          }
+
+          errEl.classList.add('hidden');
+
+          tx.payments = tx.payments || [];
+          tx.payments.push({
+            id: 'pay-' + Date.now(),
+            amount: payAmount,
+            date: parsedPayDate.iso,
+            note: payNote || (payAmount === remaining ? 'Pelunasan penuh' : 'Cicilan'),
+          });
+
+          // Buka riwayat cicilan kartu secara otomatis agar user langsung melihat progresnya
+          state.expandedHistoryIds.add(tx.id);
+          saveToStorage();
+          closeModal('payModal');
+          renderAll();
+
+          const newMetrics = getTxMetrics(tx);
+          if (newMetrics.isPaidOff) {
+            showToast(`LUNAS! Transaksi dengan ${tx.person} telah terbayar penuh.`, 'success');
+          } else {
+            showToast(`Cicilan ${formatRupiah(payAmount)} dicatat. Sisa: ${formatRupiah(newMetrics.remaining)}`, 'success');
+          }
+        });
+
+        // Event Delegation untuk Content Area
+        document.getElementById('contentArea').addEventListener('click', (e) => {
+          // CTA Empty State '+ Catat Transaksi Pertama'
+          if (e.target.closest('[data-open-first-tx]')) {
+            openAddTransactionModal();
+            return;
+          }
+
+          // CTA Empty State 'Restore dari Backup JSON'
+          if (e.target.closest('[data-open-restore-json]')) {
+            document.getElementById('restoreJsonInput').click();
+            return;
+          }
+
+          // Pilih kontak di tab Per Orang
+          const personBtn = e.target.closest('[data-select-person]');
+          if (personBtn) {
+            state.selectedPerson = personBtn.dataset.selectPerson;
+            renderContentArea();
+            return;
+          }
+
+          // Pilih kategori di tab Per Kategori
+          const catBtn = e.target.closest('[data-select-category]');
+          if (catBtn) {
+            state.selectedCategory = catBtn.dataset.selectCategory;
+            renderContentArea();
+            return;
+          }
+
+          // Klik nama orang di kartu -> pindah ke tab Per Orang
+          const jumpBtn = e.target.closest('[data-jump-person]');
+          if (jumpBtn) {
+            state.activeTab = 'people';
+            state.selectedPerson = jumpBtn.dataset.jumpPerson;
+            renderTabs();
+            renderContentArea();
+            return;
+          }
+
+          // Tambah transaksi untuk orang terpilih
+          const addForPersonBtn = e.target.closest('[data-add-for-person]');
+          if (addForPersonBtn) {
+            openAddTransactionModal(addForPersonBtn.dataset.addForPerson);
+            return;
+          }
+
+          // Aksi pada kartu transaksi
+          const actionBtn = e.target.closest('[data-action]');
+          if (!actionBtn) return;
+
+          const action = actionBtn.dataset.action;
+          const id = actionBtn.dataset.id;
+          const tx = state.transactions.find((t) => t.id === id);
+          if (!tx) return;
+
+          if (action === 'pay') {
+            openPayModal(id);
+          } else if (action === 'edit') {
+            openEditTransactionModal(id);
+          } else if (action === 'toggle-history') {
+            if (state.expandedHistoryIds.has(id)) {
+              state.expandedHistoryIds.delete(id);
+            } else {
+              state.expandedHistoryIds.add(id);
+            }
+            renderContentArea();
+          } else if (action === 'copy-reminder') {
+            copyTextToClipboard(buildReminderMessage(tx));
+          } else if (action === 'delete') {
+            showConfirm(
+              'Hapus Transaksi?',
+              `Anda yakin ingin menghapus transaksi ${tx.role === 'kreditur' ? 'piutang' : 'hutang'} dengan ${tx.person} sebesar ${formatRupiah(tx.amount)}?`,
+              'Ya, Hapus',
+              () => {
+                state.transactions = state.transactions.filter((t) => t.id !== id);
+                state.expandedHistoryIds.delete(id);
+                saveToStorage();
+                renderAll();
+                showToast('Transaksi berhasil dihapus.', 'info');
+              }
+            );
+          }
+        });
+
+        // Event Delegation untuk Dropdown Notifikasi
+        document.getElementById('notifListContainer').addEventListener('click', (e) => {
+          const payBtn = e.target.closest('[data-notif-pay]');
+          if (payBtn) {
+            notifDropdown.classList.add('hidden');
+            openPayModal(payBtn.dataset.notifPay);
+            return;
+          }
+          const copyBtn = e.target.closest('[data-notif-copy]');
+          if (copyBtn) {
+            const tx = state.transactions.find((t) => t.id === copyBtn.dataset.notifCopy);
+            if (tx) copyTextToClipboard(buildReminderMessage(tx));
+          }
+        });
+      }
+
+      // ===================================================================
+      // 9. INISIALISASI APLIKASI
+      // ===================================================================
+      window.addEventListener('DOMContentLoaded', () => {
+        loadFromStorage();
+        initEventListeners();
+        renderAll();
+      });
+    })();
+  </script>
+</body>
+</html>
